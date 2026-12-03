@@ -1,0 +1,117 @@
+{"task": "B1.1", "repeat": 1, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 12519, "input_tokens": 2255, "output_tokens": 87}
+{"task": "B2.1", "repeat": 1, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 15672, "input_tokens": 1835, "output_tokens": 122}
+{"task": "B3.1", "repeat": 1, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 14172, "input_tokens": 1834, "output_tokens": 135}
+{"task": "B4.1", "repeat": 1, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 11481, "input_tokens": 1354, "output_tokens": 160}
+{"task": "B6.1", "repeat": 1, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 13652, "input_tokens": 1493, "output_tokens": 223}
+{"task": "B5.1", "repeat": 1, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 16448, "input_tokens": 1712, "output_tokens": 92}
+{"task": "B1.2", "repeat": 1, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 14295, "input_tokens": 13466, "output_tokens": 81}
+{"task": "B8.1", "repeat": 1, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 14632, "input_tokens": 2064, "output_tokens": 114}
+{"task": "B7.1", "repeat": 1, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 15247, "input_tokens": 1976, "output_tokens": 75}
+{"task": "B1.3", "repeat": 1, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 10686, "input_tokens": 13517, "output_tokens": 112}
+{"task": "B2.3", "repeat": 1, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 12883, "input_tokens": 1952, "output_tokens": 103}
+{"task": "B2.2", "repeat": 1, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 32033, "input_tokens": 11813, "output_tokens": 278}
+{"task": "B3.2", "repeat": 1, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 12186, "input_tokens": 1636, "output_tokens": 148}
+{"task": "B3.3", "repeat": 1, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 16543, "input_tokens": 2328, "output_tokens": 235}
+{"task": "B4.2", "repeat": 1, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": false, "reason": "Generated code failed isolated hidden cases", "duration_ms": 27315, "input_tokens": 3590, "output_tokens": 387}
+{"task": "B5.2", "repeat": 1, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 14505, "input_tokens": 3398, "output_tokens": 142}
+{"task": "B5.3", "repeat": 1, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 16550, "input_tokens": 2599, "output_tokens": 122}
+{"task": "B4.3", "repeat": 1, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 18688, "input_tokens": 2223, "output_tokens": 300}
+{"task": "B7.2", "repeat": 1, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 11488, "input_tokens": 2011, "output_tokens": 99}
+{"task": "B6.3", "repeat": 1, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 21257, "input_tokens": 2691, "output_tokens": 504}
+{"task": "B6.2", "repeat": 1, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 24963, "input_tokens": 2918, "output_tokens": 634}
+{"task": "B8.3", "repeat": 1, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 14561, "input_tokens": 2163, "output_tokens": 109}
+{"task": "B8.2", "repeat": 1, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 17587, "input_tokens": 2550, "output_tokens": 450}
+{"task": "B7.3", "repeat": 1, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 19692, "input_tokens": 2003, "output_tokens": 128}
+{"task": "C2", "repeat": 1, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 20074, "input_tokens": 2111, "output_tokens": 111}
+{"task": "C3", "repeat": 1, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 36000, "input_tokens": 3060, "output_tokens": 372}
+{"task": "C1", "repeat": 1, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": false, "reason": "Generated code failed isolated hidden cases", "duration_ms": 43736, "input_tokens": 6589, "output_tokens": 356}
+{"task": "G3", "repeat": 1, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 10395, "input_tokens": 1152, "output_tokens": 93}
+{"task": "G1", "repeat": 1, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 14458, "input_tokens": 1420, "output_tokens": 98}
+{"task": "G2", "repeat": 1, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 16204, "input_tokens": 1853, "output_tokens": 132}
+{"task": "G6", "repeat": 1, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 9333, "input_tokens": 1180, "output_tokens": 99}
+{"task": "G4", "repeat": 1, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 14571, "input_tokens": 1328, "output_tokens": 138}
+{"task": "G5", "repeat": 1, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 15421, "input_tokens": 1830, "output_tokens": 112}
+{"task": "G8", "repeat": 1, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 20071, "input_tokens": 1289, "output_tokens": 95}
+{"task": "G7", "repeat": 1, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 22813, "input_tokens": 1950, "output_tokens": 111}
+{"task": "G9.1", "repeat": 1, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 23413, "input_tokens": 1540, "output_tokens": 110}
+{"task": "G9.3", "repeat": 1, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 9804, "input_tokens": 1501, "output_tokens": 108}
+{"task": "G9.2", "repeat": 1, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 9862, "input_tokens": 1549, "output_tokens": 109}
+{"task": "GC1", "repeat": 1, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 18531, "input_tokens": 4257, "output_tokens": 258}
+{"task": "B1.1", "repeat": 2, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 10935, "input_tokens": 2249, "output_tokens": 87}
+{"task": "B3.1", "repeat": 2, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 12096, "input_tokens": 1846, "output_tokens": 122}
+{"task": "B2.1", "repeat": 2, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 14057, "input_tokens": 1859, "output_tokens": 130}
+{"task": "B4.1", "repeat": 2, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 10168, "input_tokens": 1354, "output_tokens": 163}
+{"task": "B5.1", "repeat": 2, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 11416, "input_tokens": 1736, "output_tokens": 92}
+{"task": "B6.1", "repeat": 2, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 11515, "input_tokens": 1504, "output_tokens": 203}
+{"task": "B8.1", "repeat": 2, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 11977, "input_tokens": 2082, "output_tokens": 116}
+{"task": "B1.2", "repeat": 2, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 13755, "input_tokens": 19863, "output_tokens": 69}
+{"task": "B7.1", "repeat": 2, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 24274, "input_tokens": 1553, "output_tokens": 87}
+{"task": "B1.3", "repeat": 2, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 11063, "input_tokens": 13502, "output_tokens": 101}
+{"task": "B2.3", "repeat": 2, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 13892, "input_tokens": 1946, "output_tokens": 103}
+{"task": "B2.2", "repeat": 2, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 27946, "input_tokens": 10753, "output_tokens": 301}
+{"task": "B3.2", "repeat": 2, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 12247, "input_tokens": 2050, "output_tokens": 131}
+{"task": "B3.3", "repeat": 2, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 13936, "input_tokens": 1869, "output_tokens": 227}
+{"task": "B4.2", "repeat": 2, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": false, "reason": "Generated code failed isolated hidden cases", "duration_ms": 26588, "input_tokens": 4101, "output_tokens": 415}
+{"task": "B5.3", "repeat": 2, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 15926, "input_tokens": 2697, "output_tokens": 155}
+{"task": "B5.2", "repeat": 2, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 16226, "input_tokens": 3410, "output_tokens": 142}
+{"task": "B4.3", "repeat": 2, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 19298, "input_tokens": 2105, "output_tokens": 295}
+{"task": "B7.2", "repeat": 2, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 16326, "input_tokens": 1999, "output_tokens": 99}
+{"task": "B6.3", "repeat": 2, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 27121, "input_tokens": 2716, "output_tokens": 529}
+{"task": "B6.2", "repeat": 2, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 31183, "input_tokens": 2914, "output_tokens": 617}
+{"task": "B8.3", "repeat": 2, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 12506, "input_tokens": 2144, "output_tokens": 118}
+{"task": "B7.3", "repeat": 2, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 12488, "input_tokens": 1979, "output_tokens": 128}
+{"task": "B8.2", "repeat": 2, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 19647, "input_tokens": 4316, "output_tokens": 480}
+{"task": "C2", "repeat": 2, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 13187, "input_tokens": 2107, "output_tokens": 106}
+{"task": "C3", "repeat": 2, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 18855, "input_tokens": 3088, "output_tokens": 365}
+{"task": "C1", "repeat": 2, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": false, "reason": "Model response was interrupted (ConnectError)", "duration_ms": 42762, "input_tokens": 5396, "output_tokens": 286}
+{"task": "G1", "repeat": 2, "pair": "goback+gpt-6.2-sol-low", "models": [], "pass": false, "reason": "Model response was interrupted (ConnectError)", "duration_ms": 1908, "input_tokens": 0, "output_tokens": 0}
+{"task": "G3", "repeat": 2, "pair": "goback+gpt-6.2-sol-low", "models": [], "pass": false, "reason": "Model response was interrupted (ConnectError)", "duration_ms": 2011, "input_tokens": 0, "output_tokens": 0}
+{"task": "G2", "repeat": 2, "pair": "goback+gpt-6.2-sol-low", "models": [], "pass": false, "reason": "Model response was interrupted (ConnectError)", "duration_ms": 1973, "input_tokens": 0, "output_tokens": 0}
+{"task": "G6", "repeat": 2, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 19946, "input_tokens": 1186, "output_tokens": 99}
+{"task": "G5", "repeat": 2, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 26653, "input_tokens": 1818, "output_tokens": 112}
+{"task": "G4", "repeat": 2, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 28952, "input_tokens": 1352, "output_tokens": 138}
+{"task": "G8", "repeat": 2, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 11062, "input_tokens": 1391, "output_tokens": 97}
+{"task": "G9.1", "repeat": 2, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 13354, "input_tokens": 1535, "output_tokens": 110}
+{"task": "G7", "repeat": 2, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 16185, "input_tokens": 1938, "output_tokens": 110}
+{"task": "G9.3", "repeat": 2, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 11239, "input_tokens": 1525, "output_tokens": 111}
+{"task": "G9.2", "repeat": 2, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 12083, "input_tokens": 1559, "output_tokens": 109}
+{"task": "GC1", "repeat": 2, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 19770, "input_tokens": 4273, "output_tokens": 268}
+{"task": "B1.1", "repeat": 3, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 11087, "input_tokens": 2249, "output_tokens": 87}
+{"task": "B3.1", "repeat": 3, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 13188, "input_tokens": 1852, "output_tokens": 134}
+{"task": "B2.1", "repeat": 3, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 13969, "input_tokens": 1833, "output_tokens": 133}
+{"task": "B4.1", "repeat": 3, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 9914, "input_tokens": 1348, "output_tokens": 158}
+{"task": "B5.1", "repeat": 3, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 14933, "input_tokens": 1730, "output_tokens": 88}
+{"task": "B6.1", "repeat": 3, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 21649, "input_tokens": 2367, "output_tokens": 325}
+{"task": "B1.2", "repeat": 3, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 10289, "input_tokens": 13461, "output_tokens": 81}
+{"task": "B7.1", "repeat": 3, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 11290, "input_tokens": 1982, "output_tokens": 75}
+{"task": "B8.1", "repeat": 3, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 12645, "input_tokens": 2089, "output_tokens": 118}
+{"task": "B1.3", "repeat": 3, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 11440, "input_tokens": 19911, "output_tokens": 100}
+{"task": "B2.3", "repeat": 3, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 12012, "input_tokens": 1990, "output_tokens": 108}
+{"task": "B2.2", "repeat": 3, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 29089, "input_tokens": 10750, "output_tokens": 308}
+{"task": "B3.2", "repeat": 3, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 14276, "input_tokens": 2068, "output_tokens": 139}
+{"task": "B3.3", "repeat": 3, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 16554, "input_tokens": 2292, "output_tokens": 228}
+{"task": "B4.2", "repeat": 3, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": false, "reason": "Generated code failed isolated hidden cases", "duration_ms": 21886, "input_tokens": 3611, "output_tokens": 427}
+{"task": "B4.3", "repeat": 3, "pair": "goback+gpt-6.2-sol-low", "models": [], "pass": false, "reason": "Model response was interrupted (ConnectError)", "duration_ms": 1742, "input_tokens": 0, "output_tokens": 0}
+{"task": "B5.3", "repeat": 3, "pair": "goback+gpt-6.2-sol-low", "models": [], "pass": false, "reason": "Model response was interrupted (ConnectError)", "duration_ms": 1952, "input_tokens": 0, "output_tokens": 0}
+{"task": "B5.2", "repeat": 3, "pair": "goback+gpt-6.2-sol-low", "models": [], "pass": false, "reason": "Model response was interrupted (ConnectError)", "duration_ms": 2099, "input_tokens": 0, "output_tokens": 0}
+{"task": "B6.2", "repeat": 3, "pair": "goback+gpt-6.2-sol-low", "models": [], "pass": false, "reason": "Model response was interrupted (ConnectError)", "duration_ms": 6669, "input_tokens": 0, "output_tokens": 0}
+{"task": "B6.3", "repeat": 3, "pair": "goback+gpt-6.2-sol-low", "models": [], "pass": false, "reason": "Model response was interrupted (ConnectError)", "duration_ms": 6701, "input_tokens": 0, "output_tokens": 0}
+{"task": "B7.2", "repeat": 3, "pair": "goback+gpt-6.2-sol-low", "models": [], "pass": false, "reason": "Model response was interrupted (ConnectError)", "duration_ms": 11616, "input_tokens": 0, "output_tokens": 0}
+{"task": "B7.3", "repeat": 3, "pair": "goback+gpt-6.2-sol-low", "models": [], "pass": false, "reason": "Model response was interrupted (ConnectError)", "duration_ms": 1743, "input_tokens": 0, "output_tokens": 0}
+{"task": "B8.2", "repeat": 3, "pair": "goback+gpt-6.2-sol-low", "models": [], "pass": false, "reason": "Model response was interrupted (ConnectError)", "duration_ms": 1852, "input_tokens": 0, "output_tokens": 0}
+{"task": "B8.3", "repeat": 3, "pair": "goback+gpt-6.2-sol-low", "models": [], "pass": false, "reason": "Model response was interrupted (ConnectError)", "duration_ms": 1813, "input_tokens": 0, "output_tokens": 0}
+{"task": "C1", "repeat": 3, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": false, "reason": "Model response was interrupted (ConnectError)", "duration_ms": 6900, "input_tokens": 684, "output_tokens": 56}
+{"task": "C2", "repeat": 3, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 16009, "input_tokens": 2141, "output_tokens": 111}
+{"task": "C3", "repeat": 3, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 21679, "input_tokens": 3149, "output_tokens": 373}
+{"task": "G3", "repeat": 3, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 9064, "input_tokens": 1149, "output_tokens": 93}
+{"task": "G1", "repeat": 3, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 9945, "input_tokens": 1425, "output_tokens": 98}
+{"task": "G2", "repeat": 3, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 14494, "input_tokens": 2474, "output_tokens": 144}
+{"task": "G5", "repeat": 3, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 9839, "input_tokens": 1438, "output_tokens": 126}
+{"task": "G4", "repeat": 3, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 10054, "input_tokens": 1343, "output_tokens": 138}
+{"task": "G6", "repeat": 3, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 14624, "input_tokens": 1798, "output_tokens": 127}
+{"task": "G8", "repeat": 3, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 10082, "input_tokens": 1287, "output_tokens": 91}
+{"task": "G9.1", "repeat": 3, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 15658, "input_tokens": 1545, "output_tokens": 109}
+{"task": "G7", "repeat": 3, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 18110, "input_tokens": 1962, "output_tokens": 111}
+{"task": "G9.2", "repeat": 3, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 11668, "input_tokens": 1539, "output_tokens": 110}
+{"task": "G9.3", "repeat": 3, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 12242, "input_tokens": 1914, "output_tokens": 100}
+{"task": "GC1", "repeat": 3, "pair": "goback+gpt-6.2-sol-low", "models": ["gpt-6.2-sol"], "pass": true, "reason": "ok", "duration_ms": 17386, "input_tokens": 4209, "output_tokens": 265}

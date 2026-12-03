@@ -3,7 +3,7 @@
 import argparse
 import json
 import statistics
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 
 from full_cases import ALL_CASES
@@ -22,6 +22,12 @@ COMPOSITE_STEPS = {
     "C3": ("Б1", "Б6", "Б5", "Б4"),
     "GC1": ("Б2", "Б1", "G7", "Б4", "Б3"),
 }
+TRANSPORT_ERRORS = (
+    "Cannot reach the GoBack server",
+    "Model credentials unavailable",
+    "Model response was interrupted",
+    "Model returned HTTP",
+)
 
 
 def load_trials(paths, repeats):
@@ -72,11 +78,12 @@ def basis_check(trials, repeats):
     for composite, steps in COMPOSITE_STEPS.items():
         prerequisites = [task for step in steps for task in GROUPS.get(step, [step])]
         for repeat in range(1, repeats + 1):
-            if (composite, repeat) not in trials:
+            row = trials.get((composite, repeat))
+            if row is None or row.get("reason", "").startswith(TRANSPORT_ERRORS):
                 continue
             if all(trials.get((task, repeat), {}).get("pass") for task in prerequisites):
                 eligible += 1
-                if not trials[composite, repeat]["pass"]:
+                if not row["pass"]:
                     failures.append(f"{composite} (#{repeat})")
     return eligible, failures
 
@@ -98,11 +105,17 @@ def report(pairs, repeats):
     for pair, trials in pairs.items():
         missing = [f"{task} (#{repeat})" for repeat in range(1, repeats + 1)
                    for task in TASK_IDS if (task, repeat) not in trials]
+        transport = Counter(row["reason"] for row in trials.values()
+                            if row["reason"].startswith(TRANSPORT_ERRORS))
         if missing:
             print(f"\n**{pair}** — пропущено {len(missing)} запусков. " + ", ".join(missing) + ".")
+        if transport:
+            reasons = ", ".join(f"{reason} × {count}" for reason, count in transport.most_common())
+            print(f"\n**{pair}** — сбои связи и ошибки API. {reasons}.")
     print("\n## Проверка свойства базиса")
     print("\nУчитываются составные задачи, для которых в том же повторе прошли все относящиеся к их "
-          "разложению атомарные проверки и записан исход самой составной задачи.")
+          "разложению атомарные проверки и записан исход самой составной задачи. "
+          "Сбои связи и ошибки API учитываются в общей матрице.")
     for pair, trials in pairs.items():
         eligible, failures = basis_check(trials, repeats)
         if eligible:
