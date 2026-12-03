@@ -1,0 +1,130 @@
+"""Build the A-11 comparison matrix from raw GoBack benchmark results."""
+
+import argparse
+import json
+import statistics
+from collections import defaultdict
+from pathlib import Path
+
+from full_cases import ALL_CASES
+
+
+TASK_IDS = [case.id for case in ALL_CASES]
+GROUPS = {
+    **{f"Б{index}": [task for task in TASK_IDS if task.startswith(f"B{index}.") or task == f"G{index}"]
+       for index in range(1, 9)},
+    "G9 · JSON Pointer": [task for task in TASK_IDS if task.startswith("G9.")],
+    **{task: [task] for task in ("C1", "C2", "C3", "GC1")},
+}
+COMPOSITE_STEPS = {
+    "C1": ("Б2", "Б1", "Б7", "Б4", "Б5"),
+    "C2": ("Б2", "Б8", "Б7", "Б3"),
+    "C3": ("Б1", "Б6", "Б5", "Б4"),
+    "GC1": ("Б2", "Б1", "G7", "Б4", "Б3"),
+}
+
+
+def load_trials(paths, repeats):
+    pairs = defaultdict(dict)
+    for path in paths:
+        with path.open(encoding="utf-8") as stream:
+            for line_number, line in enumerate(stream, 1):
+                if not line.strip():
+                    continue
+                row = json.loads(line)
+                key = row["task"], row["repeat"]
+                if key[0] not in TASK_IDS or not 1 <= key[1] <= repeats:
+                    raise ValueError(f"{path}:{line_number}: unexpected trial {key}")
+                trials = pairs[row["pair"]]
+                if key in trials:
+                    raise ValueError(f"{path}:{line_number}: duplicate trial {key} for {row['pair']}")
+                trials[key] = row
+    if not pairs:
+        raise ValueError("No benchmark trials found")
+    for pair, trials in pairs.items():
+        models = {model for row in trials.values() for model in row["models"]}
+        if "fixture" in models or len(models) > 1:
+            raise ValueError(f"{pair}: expected one live model, found {', '.join(sorted(models))}")
+        if any(row["pass"] and not row["models"] for row in trials.values()):
+            raise ValueError(f"{pair}: successful trial with no live model recorded")
+    return pairs
+
+
+def matrix_cell(trials, tasks, repeats):
+    by_repeat = [[trials[task, repeat] for task in tasks if (task, repeat) in trials]
+                 for repeat in range(1, repeats + 1)]
+    rows = [row for batch in by_repeat for row in batch]
+    if not rows:
+        return "—"
+    expected = len(tasks) * repeats
+    passed = sum(row["pass"] for row in rows)
+    complete_scores = [sum(row["pass"] for row in batch) for batch in by_repeat if len(batch) == len(tasks)]
+    spread = f"{min(complete_scores)}–{max(complete_scores)} / {len(tasks)}" if len(complete_scores) >= 2 else "—"
+    duration = statistics.median(row["duration_ms"] for row in rows) / 1000
+    inputs = sum(row["input_tokens"] for row in rows)
+    outputs = sum(row["output_tokens"] for row in rows)
+    return (f"{passed}/{len(rows)} ({len(rows)}/{expected} запусков)<br>"
+            f"{spread} за повтор · {duration:.1f} с · {inputs}/{outputs} ток.")
+
+
+def basis_check(trials, repeats):
+    eligible, failures = 0, []
+    for composite, steps in COMPOSITE_STEPS.items():
+        prerequisites = [task for step in steps for task in GROUPS.get(step, [step])]
+        for repeat in range(1, repeats + 1):
+            if (composite, repeat) not in trials:
+                continue
+            if all(trials.get((task, repeat), {}).get("pass") for task in prerequisites):
+                eligible += 1
+                if not trials[composite, repeat]["pass"]:
+                    failures.append(f"{composite} (#{repeat})")
+    return eligible, failures
+
+
+def report(pairs, repeats):
+    expected = len(TASK_IDS) * repeats
+    complete = sum(len(trials) == expected
+                   and any(row["models"] for row in trials.values()) for trials in pairs.values())
+    print("# Матрица БАФ")
+    print(f"\nПолные пары с живой моделью — {complete}/{len(pairs)}. "
+          f"На пару запланировано {expected} запусков при числе повторов {repeats}.")
+    print("\nВ каждой ячейке указаны успехи среди выполненных запусков, покрытие, диапазон успехов "
+          "между полными повторами, медиана времени запуска и сумма учтённых входных/выходных токенов. "
+          "Сбои входят в число выполненных запусков.")
+    print("\n| БАФ | " + " | ".join(pair.replace("|", "\\|") for pair in pairs) + " |")
+    print("|" + " --- |" * (len(pairs) + 1))
+    for group, tasks in [*GROUPS.items(), ("Все задачи", TASK_IDS)]:
+        print(f"| {group} | " + " | ".join(matrix_cell(trials, tasks, repeats) for trials in pairs.values()) + " |")
+    for pair, trials in pairs.items():
+        missing = [f"{task} (#{repeat})" for repeat in range(1, repeats + 1)
+                   for task in TASK_IDS if (task, repeat) not in trials]
+        if missing:
+            print(f"\n**{pair}** — пропущено {len(missing)} запусков. " + ", ".join(missing) + ".")
+    print("\n## Проверка свойства базиса")
+    print("\nУчитываются составные задачи, для которых в том же повторе прошли все относящиеся к их "
+          "разложению атомарные проверки и записан исход самой составной задачи.")
+    for pair, trials in pairs.items():
+        eligible, failures = basis_check(trials, repeats)
+        if eligible:
+            print(f"- **{pair}** — прошли {eligible - len(failures)}/{eligible} таких составных задач."
+                  + (f" Контрпримеры — {', '.join(failures)}." if failures else ""))
+        else:
+            print(f"- **{pair}** — ни у одной составной задачи такое условие не выполнено.")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("results", type=Path, nargs="+")
+    parser.add_argument("--repeats", type=int, default=3)
+    args = parser.parse_args()
+    if args.repeats < 1:
+        parser.error("--repeats must be at least one")
+    try:
+        pairs = load_trials(args.results, args.repeats)
+    except (OSError, KeyError, ValueError) as error:
+        parser.error(str(error))
+    report(pairs, args.repeats)
+
+
+if __name__ == "__main__":
+    main()

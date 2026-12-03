@@ -127,7 +127,7 @@ async def trial(case, args, repeat):
                 if not args.smoke and (not models or "fixture" in models):
                     passed, reason = False, "Live provider not active"
                 else:
-                    passed, reason = check(path, case, args.smoke)
+                    passed, reason = await asyncio.to_thread(check, path, case, args.smoke)
             else:
                 passed, reason = False, detail or status
         except Exception as error:
@@ -148,15 +148,22 @@ async def run(args):
         args.out.write_text("", encoding="utf-8")
     failed = False
     for repeat in range(1, args.repeats + 1):
-        for case in selected:
-            row = await trial(case, args, repeat)
-            line = json.dumps(row, ensure_ascii=False)
-            print(line, flush=True)
-            if args.out:
-                with args.out.open("a", encoding="utf-8") as result:
-                    result.write(line + "\n")
-            failed |= not row["pass"]
-            if "subscription_sharing_usage" in row["reason"] or "Model returned HTTP 429" in row["reason"]:
+        for start in range(0, len(selected), args.jobs):
+            batch = selected[start:start + args.jobs]
+            infrastructure_unavailable = False
+            for attempt in asyncio.as_completed([trial(case, args, repeat) for case in batch]):
+                row = await attempt
+                line = json.dumps(row, ensure_ascii=False)
+                print(line, flush=True)
+                if args.out:
+                    with args.out.open("a", encoding="utf-8") as result:
+                        result.write(line + "\n")
+                failed |= not row["pass"]
+                infrastructure_unavailable |= row["reason"].startswith((
+                    "Cannot reach the GoBack server", "Model credentials unavailable", "Model returned HTTP 401",
+                    "Model returned HTTP 403", "Model returned HTTP 429",
+                )) or "subscription_sharing_usage" in row["reason"]
+            if infrastructure_unavailable:
                 return 1
     return int(failed)
 
@@ -167,7 +174,11 @@ if __name__ == "__main__":
     parser.add_argument("--token", default=os.environ.get("GOBACK_CLIENT_TOKEN", "goback-local-demo"))
     parser.add_argument("--case", action="append")
     parser.add_argument("--repeats", default=1, type=int)
+    parser.add_argument("--jobs", default=1, type=int, help="sessions to run in parallel")
     parser.add_argument("--out", type=Path)
     parser.add_argument("--smoke", action="store_true")
     parser.add_argument("--pair", default="goback")
-    raise SystemExit(asyncio.run(run(parser.parse_args())))
+    args = parser.parse_args()
+    if args.repeats < 1 or args.jobs < 1:
+        parser.error("--repeats and --jobs must be positive")
+    raise SystemExit(asyncio.run(run(args)))

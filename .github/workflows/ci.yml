@@ -34,6 +34,8 @@ jobs:
         run: make test-ui
       - name: Container and mount integration
         run: |
+          export GOBACK_TEST_MANAGER_CONTAINER="$(docker compose ps -q sandbox-manager)"
+          test -n "$GOBACK_TEST_MANAGER_CONTAINER"
           make test-infra
           test -z "$(docker ps -aq --filter label=io.goback-harness.sandbox)"
       - name: BAF smoke with fixed model responses

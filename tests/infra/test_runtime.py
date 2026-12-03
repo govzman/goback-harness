@@ -3,6 +3,7 @@
 import asyncio
 import json
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -15,8 +16,36 @@ from session import ClientError, Session
 
 SERVER = os.environ.get("GOBACK_TEST_SERVER", "http://127.0.0.1:8080")
 TOKEN = os.environ.get("GOBACK_CLIENT_TOKEN", "goback-local-demo")
+MANAGER_CONTAINER = os.environ.get("GOBACK_TEST_MANAGER_CONTAINER")
 INITIAL = {"port": 8080, "workers": 2}
 EDIT = "Change the port in config.json to 9090"
+REPLAY_EXEC = """\
+import asyncio
+import json
+import sys
+
+import httpx
+
+
+async def main():
+    url = f"http://127.0.0.1:8000/v0/sessions/{sys.argv[1]}"
+    request = {
+        "id": "test-exec",
+        "run_id": "test-run",
+        "operation": {"op": "run", "command": "printf x >> replay.txt"},
+    }
+    async with httpx.AsyncClient(base_url=url, timeout=30) as client:
+        responses = await asyncio.gather(client.post("exec", json=request), client.post("exec", json=request))
+        for response in responses:
+            response.raise_for_status()
+            assert response.headers["content-type"].startswith("application/x-ndjson")
+        status = (await client.get("collect")).raise_for_status().json()
+    print(json.dumps({"streams": [[json.loads(line) for line in response.text.splitlines()]
+                                  for response in responses], "collected": status}))
+
+
+asyncio.run(main())
+"""
 
 
 class Runtime(unittest.IsolatedAsyncioTestCase):
@@ -30,9 +59,9 @@ class Runtime(unittest.IsolatedAsyncioTestCase):
         self.session = Session(SERVER, TOKEN)
         self.addAsyncCleanup(self.session.close)
 
-    async def events_until(self, event_type, after=0, run_id=None):
+    async def events_until(self, event_type, after=0, run_id=None, session=None):
         collected = []
-        stream = self.session.events(after=after)
+        stream = (session or self.session).events(after=after)
         try:
             async with asyncio.timeout(45):
                 async for event in stream:
@@ -80,6 +109,45 @@ class Runtime(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn("tool_started", [e["type"] for e in events])
         self.assertEqual(await self.session.undo(edit["edit_id"], request_id="conflict"), response)
         self.assertEqual(json.loads(self.config.read_text())["port"], 7070)
+
+    @unittest.skipUnless(MANAGER_CONTAINER, "Set GOBACK_TEST_MANAGER_CONTAINER for direct sandbox contract checks")
+    async def test_sandbox_exec_has_one_final_result_and_replays_once(self):
+        session_id = await self.session.mount(self.folder, "rw")
+        distro = os.environ.get("GOBACK_CHECKER_WSL")
+        prefix = ["wsl.exe", "-d", distro, "--"] if os.name == "nt" and distro else []
+        command = [*prefix, "docker", "exec", MANAGER_CONTAINER, "python", "-c", REPLAY_EXEC, session_id]
+        raw = await asyncio.to_thread(subprocess.check_output, command, timeout=35)
+        results = json.loads(raw)
+        first, replay = results["streams"]
+        self.assertEqual(first, replay)
+        accepted, result = first
+        self.assertEqual(accepted, {"v": 0, "type": "accepted", "id": "test-exec"})
+        self.assertEqual({key: result[key] for key in ("v", "type", "id", "status")},
+                         {"v": 0, "type": "result", "id": "test-exec", "status": "ok"})
+        self.assertEqual(results["collected"], {"v": 0, "operations": 1})
+        self.assertEqual((self.folder / "replay.txt").read_bytes(), b"x")
+
+    async def test_parallel_sessions_edit_only_their_own_folder(self):
+        other = Session(SERVER, TOKEN)
+        self.addAsyncCleanup(other.close)
+        other_folder = self.folder.parent / "other"
+        other_folder.mkdir()
+        other_config = other_folder / "config.json"
+        other_config.write_text('{"port":7070,"workers":5}', encoding="utf-8")
+        first_id, second_id = await asyncio.gather(
+            self.session.mount(self.folder, "rw"), other.mount(other_folder, "rw"),
+        )
+        self.assertNotEqual(first_id, second_id)
+        first, second = await asyncio.gather(
+            self.session.send(EDIT), other.send("Change the port in config.json to 6060"),
+        )
+        first_events, second_events = await asyncio.gather(
+            self.events_until("run_finished", run_id=first["run_id"]),
+            self.events_until("run_finished", run_id=second["run_id"], session=other),
+        )
+        self.assertEqual([first_events[-1]["status"], second_events[-1]["status"]], ["ok", "ok"])
+        self.assertEqual(json.loads(self.config.read_text()), {"port": 9090, "workers": 2})
+        self.assertEqual(json.loads(other_config.read_text()), {"port": 6060, "workers": 5})
 
     async def test_read_only(self):
         await self.session.mount(self.folder, "ro")

@@ -56,23 +56,46 @@ cg = Path('/sys/fs/cgroup')
 if (cg / 'cgroup.controllers').exists():
     memory = int((cg / 'memory.max').read_text())
     pids = int((cg / 'pids.max').read_text())
+    pids_current = cg / 'pids.current'
     quota, period = map(int, (cg / 'cpu.max').read_text().split())
 else:
     paths = {}
     for line in Path('/proc/self/cgroup').read_text().splitlines():
         _, controllers, path = line.split(':', 2)
         paths.update((controller, path.lstrip('/')) for controller in controllers.split(','))
-    def limit(controller, property):
+    def cgroup_file(controller, property):
         leaf = cg / controller / paths[controller] / property
         direct = cg / controller / property
-        return int((leaf if leaf.exists() else direct).read_text())
-    memory = limit('memory', 'memory.limit_in_bytes')
-    pids = limit('pids', 'pids.max')
-    quota = limit('cpu', 'cpu.cfs_quota_us')
-    period = limit('cpu', 'cpu.cfs_period_us')
+        return leaf if leaf.exists() else direct
+    memory = int(cgroup_file('memory', 'memory.limit_in_bytes').read_text())
+    pids = int(cgroup_file('pids', 'pids.max').read_text())
+    pids_current = cgroup_file('pids', 'pids.current')
+    quota = int(cgroup_file('cpu', 'cpu.cfs_quota_us').read_text())
+    period = int(cgroup_file('cpu', 'cpu.cfs_period_us').read_text())
 assert memory == 256*1024*1024, memory
 assert pids == 64, pids
 assert quota == period, (quota, period)
+children = []
+read_end, write_end = os.pipe()
+try:
+    for _ in range(pids + 1):
+        try:
+            pid = os.fork()
+        except OSError as error:
+            assert error.errno == errno.EAGAIN and int(pids_current.read_text()) == pids
+            break
+        if pid == 0:
+            os.close(write_end)
+            os.read(read_end, 1)
+            os._exit(0)
+        children.append(pid)
+    else:
+        raise AssertionError('the kernel did not enforce the PID limit')
+finally:
+    os.close(write_end)
+    os.close(read_end)
+    for pid in children:
+        os.waitpid(pid, 0)
 tmp = os.statvfs('/tmp')
 assert tmp.f_frsize * tmp.f_blocks <= 64*1024*1024
 mounts = (line.split() for line in Path('/proc/self/mountinfo').read_text().splitlines())
