@@ -4,6 +4,8 @@ import argparse
 import asyncio
 import json
 import os
+import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -36,16 +38,29 @@ def verify_code(path, code):
         return str(location)
 
     with tempfile.TemporaryDirectory(prefix="goback-checker-") as folder:
-        checker = Path(folder) / "check.py"
+        staging = Path(folder)
+        checker = staging / "check.py"
         checker.write_text("import sys\nsys.path.insert(0, '/work')\n" + code, encoding="utf-8")
-        path.chmod(0o755)
+        checker.chmod(0o644)
+        work = staging / "work"
+        try:
+            shutil.copytree(path, work, symlinks=True)
+            work.chmod(0o755)
+            # SSHFS can leave edited files private to the client. Give the
+            # checker read access to its copy without changing the workdir.
+            for entry in work.rglob("*"):
+                if not entry.is_symlink():
+                    access = 0o055 if entry.is_dir() else 0o044
+                    entry.chmod(stat.S_IMODE(entry.stat().st_mode) | access)
+        except OSError:
+            return False, "Cannot stage workdir for isolated code checker"
         name = "goback-check-" + uuid.uuid4().hex
         try:
             command = [
                 *docker, "run", "--rm", "--name", name, "--network", "none", "--read-only", "--cap-drop", "ALL",
                 "--security-opt", "no-new-privileges", "--user", "65532:65532", "--memory", "96m",
                 "--pids-limit", "16", "--cpus", "0.5", "--env", "PYTHONDONTWRITEBYTECODE=1", "--workdir", "/work",
-                "--tmpfs", "/tmp:rw,nosuid,noexec,size=8m", "--mount", f"type=bind,src={engine_path(path)},dst=/work,readonly",
+                "--tmpfs", "/tmp:rw,nosuid,noexec,size=8m", "--mount", f"type=bind,src={engine_path(work)},dst=/work,readonly",
                 "--mount", f"type=bind,src={engine_path(checker)},dst=/checker.py,readonly",
                 "goback-harness-sandbox:dev", "python", "/checker.py",
             ]

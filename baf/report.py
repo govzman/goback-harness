@@ -4,12 +4,14 @@ import argparse
 import json
 import statistics
 from collections import Counter, defaultdict
+from itertools import combinations
 from pathlib import Path
 
 from full_cases import ALL_CASES
 
 
 TASK_IDS = [case.id for case in ALL_CASES]
+CODE_TASK_IDS = [case.id for case in ALL_CASES if case.code_check]
 GROUPS = {
     **{f"Б{index}": [task for task in TASK_IDS if task.startswith(f"B{index}.") or task == f"G{index}"]
        for index in range(1, 9)},
@@ -56,6 +58,18 @@ def load_trials(paths, repeats):
     return pairs
 
 
+def use_code_recheck(pairs, rechecks, repeats):
+    expected = {(task, repeat) for task in CODE_TASK_IDS for repeat in range(1, repeats + 1)}
+    for pair, recheck in rechecks.items():
+        if pair not in pairs or recheck.keys() != expected or not expected <= pairs[pair].keys():
+            raise ValueError(f"{pair}: expected every code-check trial in the original run and the recheck")
+        models = {model for trials in (pairs[pair], recheck) for row in trials.values() for model in row["models"]}
+        if len(models) != 1:
+            raise ValueError(f"{pair}: the original run and recheck must use the same live model")
+        pairs[pair].update(recheck)
+    return tuple(rechecks)
+
+
 def matrix_cell(trials, tasks, repeats):
     by_repeat = [[trials[task, repeat] for task in tasks if (task, repeat) in trials]
                  for repeat in range(1, repeats + 1)]
@@ -88,13 +102,26 @@ def basis_check(trials, repeats):
     return eligible, failures
 
 
-def report(pairs, repeats):
+def paired_results(left, right):
+    results = Counter()
+    for key in left.keys() & right.keys():
+        a, b = left[key], right[key]
+        if a["reason"].startswith(TRANSPORT_ERRORS) or b["reason"].startswith(TRANSPORT_ERRORS):
+            continue
+        results[a["pass"], b["pass"]] += 1
+    return results
+
+
+def report(pairs, repeats, rechecked=()):
     expected = len(TASK_IDS) * repeats
     complete = sum(len(trials) == expected
                    and any(row["models"] for row in trials.values()) for trials in pairs.values())
     print("# Матрица БАФ")
     print(f"\nПолные пары с живой моделью — {complete}/{len(pairs)}. "
           f"На пару запланировано {expected} запусков при числе повторов {repeats}.")
+    if rechecked:
+        print(f"\nУ пар {', '.join(rechecked)} результаты всех {len(CODE_TASK_IDS)} задач со скрытыми "
+              "проверками взяты из отдельного прогона с исправленным чекером.")
     print("\nВ каждой ячейке указаны успехи среди выполненных запусков, покрытие, диапазон успехов "
           "между полными повторами, медиана времени запуска и сумма учтённых входных/выходных токенов. "
           "Сбои входят в число выполненных запусков.")
@@ -112,6 +139,14 @@ def report(pairs, repeats):
         if transport:
             reasons = ", ".join(f"{reason} × {count}" for reason, count in transport.most_common())
             print(f"\n**{pair}** — сбои связи и ошибки API. {reasons}.")
+    if len(pairs) > 1:
+        print("\n## Сравнение на совпадающих попытках")
+        print("\nСравниваем одинаковые задачи и номера повторов, которые завершились у обеих пар "
+              "без зарегистрированного сбоя связи или ошибки API.")
+        for (left_name, left), (right_name, right) in combinations(pairs.items(), 2):
+            counts = paired_results(left, right)
+            print(f"- **{left_name}** и **{right_name}** — совпали {sum(counts.values())} попыток. "
+                  f"Успех только у первой пары — {counts[True, False]}, только у второй — {counts[False, True]}.")
     print("\n## Проверка свойства базиса")
     print("\nУчитываются составные задачи, для которых в том же повторе прошли все относящиеся к их "
           "разложению атомарные проверки и записан исход самой составной задачи. "
@@ -129,14 +164,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("results", type=Path, nargs="+")
     parser.add_argument("--repeats", type=int, default=3)
+    parser.add_argument("--code-recheck", action="append", type=Path, help="corrected results for all code-check tasks")
     args = parser.parse_args()
     if args.repeats < 1:
         parser.error("--repeats must be at least one")
     try:
         pairs = load_trials(args.results, args.repeats)
+        rechecked = use_code_recheck(pairs, load_trials(args.code_recheck, args.repeats), args.repeats) if args.code_recheck else ()
     except (OSError, KeyError, ValueError) as error:
         parser.error(str(error))
-    report(pairs, args.repeats)
+    report(pairs, args.repeats, rechecked)
 
 
 if __name__ == "__main__":

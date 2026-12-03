@@ -39,7 +39,7 @@ jobs:
           make test-infra
           test -z "$(docker ps -aq --filter label=io.goback-harness.sandbox)"
       - name: BAF smoke with fixed model responses
-        run: make baf-smoke
+        run: make test-baf-checker baf-smoke
       - name: Diagnose
         if: failure()
         run: docker compose logs --tail 60
