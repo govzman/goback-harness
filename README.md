@@ -10,7 +10,7 @@
 
 В промежуточном прогоне с одним повтором выполнено **34/39** задач, с учётом четырёх повторов после сетевых обрывов — **38/39**. B2.2 исчерпала лимит шагов. Проверки клиента, инфраструктуры и smoke-БАФ запущены в CI. Живое монтирование показано на Windows ↔ Ubuntu WSL2. [Отчёт ЧП2](docs/report.md) · [CI](https://github.com/govzman/goback-harness/actions)
 
-К финалу завершены два полноразмерных прогона по 117 попыток. Для допуска также остаются подтверждение стенда по A‑2.3 и недостающие проверки изоляции и протоколов. [Эксперимент к финальной защите](docs/final-report.md) · [Сверка с ТЗ](docs/requirements.md)
+К финалу измерены три пары по 117 попыток. Для демонстрации выбрана **GPT‑6.1 Terra `medium`**, которая дала **115/117** в сквозном прогоне. Для допуска также остаются подтверждение стенда по A‑2.3 и недостающие проверки изоляции и протоколов. [Эксперимент к финальной защите](docs/final-report.md) · [Сверка с ТЗ](docs/requirements.md)
 
 ## Сервер
 
@@ -64,9 +64,9 @@ python client/cli.py run --folder ./demo-workdir --mode rw --message "Change the
 
 Должно получиться `{"port": 8080, "workers": 3}`. Для второго прогона восстанови исходный JSON и укажи `--demo conflict`. На этот раз пользовательская правка `port: 7070` должна сохраниться.
 
-## Запуск с GPT‑6.1 Terra low
+## Запуск с GPT‑6.1 Terra
 
-Установи `LLM_MODEL=gpt-6.1-terra` и `LLM_REASONING_EFFORT=low` в локальном `.env` или используй значения по умолчанию. На проверенном стенде вход выполнялся через подписку. В Linux или WSL2 с Python и пакетом `cryptography` запусти:
+Для демонстрации установи `LLM_MODEL=gpt-6.1-terra` и `LLM_REASONING_EFFORT=medium` в локальном `.env`. Для воспроизведения промежуточного прогона ЧП2 укажи `LLM_REASONING_EFFORT=low`. На проверенном стенде вход выполнялся через подписку. В Linux или WSL2 с Python и пакетом `cryptography` запусти:
 
 ```sh
 python3 services/llm-proxy/chatgpt_login.py
@@ -128,7 +128,9 @@ python baf/run.py --pair goback+gpt-6.1-terra-low --repeats 1 --case B3.2 --case
 Результаты живой модели и задержки зависят от прогона и стенда. Для итоговой матрицы используй три повтора на каждой паре и отдельный файл результатов для каждой конфигурации. Укажи уникальное имя пары с версией модели и effort. Собери матрицу после прогона. Она посчитает успехи, разброс между повторами, время и токены и покажет, какие запуски отсутствуют.
 
 ```sh
-python baf/report.py results/pair-1.jsonl results/pair-2.jsonl results/pair-3.jsonl > results/matrix.md
+python baf/report.py results/final-sol-low.jsonl results/final-terra-medium.jsonl results/final-astra-low.jsonl \
+  --code-recheck results/final-sol-low-code-recheck.jsonl \
+  --code-recheck results/final-terra-medium-code-recheck.jsonl
 ```
 
 Для промежуточного отчёта по опубликованной первой паре можно выполнить `python baf/report.py --repeats 1 results/terra-final.jsonl`. Сетевые повторы ЧП2 лежат отдельно, потому что повторный запуск с тем же номером не должен подменять исходную попытку в матрице. [БАФ и чекеры](docs/baf.md) · [Сырые результаты](results) · [Источники и версии компонентов](docs/requirements.md#компоненты-и-версии)

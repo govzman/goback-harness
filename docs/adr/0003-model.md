@@ -1,6 +1,6 @@
 # ADR 0003 — Пара для промежуточного прогона
 
-**Статус — предварительный выбор.**
+**Статус — superseded.** Итоговый выбор зафиксирован в [ADR 0004](0004-final-model.md).
 
 Первая пара — GoBack и GPT‑6.1 Terra с `reasoning.effort=low`. Для вызова инструментов используется Responses API. Прокси скрывает от harness способ авторизации и принимает одинаковый запрос для фиксированных и живых ответов. В локальном стенде живой прогон использует явное разрешение Sign in with ChatGPT. В CI достаточно фиксированных ответов и сетевого доступа к реестрам на этапе сборки. [Модель и её параметры](https://developers.openai.com/api/docs/models/gpt-6.1-terra) · [Sign in with ChatGPT](https://developers.openai.com/siwc/token-sharing-open-source)
 
