@@ -1,0 +1,99 @@
+{"task": "B3.1", "repeat": 1, "pair": "goback+gpt-6.2-astra-low", "models": ["gpt-6.2-astra"], "pass": true, "reason": "ok", "duration_ms": 11991, "input_tokens": 1452, "output_tokens": 137}
+{"task": "B1.1", "repeat": 1, "pair": "goback+gpt-6.2-astra-low", "models": ["gpt-6.2-astra"], "pass": true, "reason": "ok", "duration_ms": 14664, "input_tokens": 2203, "output_tokens": 88}
+{"task": "B2.1", "repeat": 1, "pair": "goback+gpt-6.2-astra-low", "models": ["gpt-6.2-astra"], "pass": true, "reason": "ok", "duration_ms": 23069, "input_tokens": 3467, "output_tokens": 184}
+{"task": "B4.1", "repeat": 1, "pair": "goback+gpt-6.2-astra-low", "models": ["gpt-6.2-astra"], "pass": true, "reason": "ok", "duration_ms": 11695, "input_tokens": 1348, "output_tokens": 160}
+{"task": "B5.1", "repeat": 1, "pair": "goback+gpt-6.2-astra-low", "models": ["gpt-6.2-astra"], "pass": true, "reason": "ok", "duration_ms": 15336, "input_tokens": 1992, "output_tokens": 97}
+{"task": "B6.1", "repeat": 1, "pair": "goback+gpt-6.2-astra-low", "models": ["gpt-6.2-astra"], "pass": true, "reason": "ok", "duration_ms": 20131, "input_tokens": 2781, "output_tokens": 258}
+{"task": "B8.1", "repeat": 1, "pair": "goback+gpt-6.2-astra-low", "models": ["gpt-6.2-astra"], "pass": true, "reason": "ok", "duration_ms": 11646, "input_tokens": 1631, "output_tokens": 92}
+{"task": "B1.2", "repeat": 1, "pair": "goback+gpt-6.2-astra-low", "models": ["gpt-6.2-astra"], "pass": true, "reason": "ok", "duration_ms": 14588, "input_tokens": 20189, "output_tokens": 109}
+{"task": "B7.1", "repeat": 1, "pair": "goback+gpt-6.2-astra-low", "models": ["gpt-6.2-astra"], "pass": true, "reason": "ok", "duration_ms": 17225, "input_tokens": 1964, "output_tokens": 76}
+{"task": "B1.3", "repeat": 1, "pair": "goback+gpt-6.2-astra-low", "models": ["gpt-6.2-astra"], "pass": true, "reason": "ok", "duration_ms": 13125, "input_tokens": 13507, "output_tokens": 113}
+{"task": "B2.3", "repeat": 1, "pair": "goback+gpt-6.2-astra-low", "models": ["gpt-6.2-astra"], "pass": true, "reason": "ok", "duration_ms": 14094, "input_tokens": 1946, "output_tokens": 100}
+{"task": "B2.2", "repeat": 1, "pair": "goback+gpt-6.2-astra-low", "models": ["gpt-6.2-astra"], "pass": true, "reason": "ok", "duration_ms": 41609, "input_tokens": 7630, "output_tokens": 181}
+{"task": "B3.3", "repeat": 1, "pair": "goback+gpt-6.2-astra-low", "models": ["gpt-6.2-astra"], "pass": true, "reason": "ok", "duration_ms": 18536, "input_tokens": 2119, "output_tokens": 187}
+{"task": "B3.2", "repeat": 1, "pair": "goback+gpt-6.2-astra-low", "models": ["gpt-6.2-astra"], "pass": true, "reason": "ok", "duration_ms": 20732, "input_tokens": 2467, "output_tokens": 217}
+{"task": "B4.2", "repeat": 1, "pair": "goback+gpt-6.2-astra-low", "models": ["gpt-6.2-astra"], "pass": true, "reason": "ok", "duration_ms": 27293, "input_tokens": 3728, "output_tokens": 397}
+{"task": "B5.2", "repeat": 1, "pair": "goback+gpt-6.2-astra-low", "models": ["gpt-6.2-astra"], "pass": true, "reason": "ok", "duration_ms": 13605, "input_tokens": 2483, "output_tokens": 142}
+{"task": "B5.3", "repeat": 1, "pair": "goback+gpt-6.2-astra-low", "models": ["gpt-6.2-astra"], "pass": true, "reason": "ok", "duration_ms": 14869, "input_tokens": 1915, "output_tokens": 107}
+{"task": "B4.3", "repeat": 1, "pair": "goback+gpt-6.2-astra-low", "models": ["gpt-6.2-astra"], "pass": true, "reason": "ok", "duration_ms": 18596, "input_tokens": 2080, "output_tokens": 288}
+{"task": "B7.2", "repeat": 1, "pair": "goback+gpt-6.2-astra-low", "models": ["gpt-6.2-astra"], "pass": true, "reason": "ok", "duration_ms": 17846, "input_tokens": 2000, "output_tokens": 100}
+{"task": "B6.2", "repeat": 1, "pair": "goback+gpt-6.2-astra-low", "models": ["gpt-6.2-astra"], "pass": true, "reason": "ok", "duration_ms": 25149, "input_tokens": 2665, "output_tokens": 483}
+{"task": "B6.3", "repeat": 1, "pair": "goback+gpt-6.2-astra-low", "models": ["gpt-6.2-astra"], "pass": true, "reason": "ok", "duration_ms": 32039, "input_tokens": 4679, "output_tokens": 552}
+{"task": "B7.3", "repeat": 1, "pair": "goback+gpt-6.2-astra-low", "models": ["gpt-6.2-astra"], "pass": true, "reason": "ok", "duration_ms": 15846, "input_tokens": 1997, "output_tokens": 112}
+{"task": "B8.2", "repeat": 1, "pair": "goback+gpt-6.2-astra-low", "models": ["gpt-6.2-astra"], "pass": true, "reason": "ok", "duration_ms": 19050, "input_tokens": 2204, "output_tokens": 441}
+{"task": "B8.3", "repeat": 1, "pair": "goback+gpt-6.2-astra-low", "models": ["gpt-6.2-astra"], "pass": true, "reason": "ok", "duration_ms": 19406, "input_tokens": 2039, "output_tokens": 96}
+{"task": "C2", "repeat": 1, "pair": "goback+gpt-6.2-astra-low", "models": ["gpt-6.2-astra"], "pass": true, "reason": "ok", "duration_ms": 14025, "input_tokens": 1472, "output_tokens": 106}
+{"task": "C1", "repeat": 1, "pair": "goback+gpt-6.2-astra-low", "models": ["gpt-6.2-astra"], "pass": true, "reason": "ok", "duration_ms": 25030, "input_tokens": 3679, "output_tokens": 251}
+{"task": "C3", "repeat": 1, "pair": "goback+gpt-6.2-astra-low", "models": ["gpt-6.2-astra"], "pass": true, "reason": "ok", "duration_ms": 27000, "input_tokens": 3450, "output_tokens": 428}
+{"task": "G1", "repeat": 1, "pair": "goback+gpt-6.2-astra-low", "models": ["gpt-6.2-astra"], "pass": true, "reason": "ok", "duration_ms": 16513, "input_tokens": 1419, "output_tokens": 95}
+{"task": "G3", "repeat": 1, "pair": "goback+gpt-6.2-astra-low", "models": ["gpt-6.2-astra"], "pass": true, "reason": "ok", "duration_ms": 17332, "input_tokens": 1155, "output_tokens": 95}
+{"task": "G2", "repeat": 1, "pair": "goback+gpt-6.2-astra-low", "models": ["gpt-6.2-astra"], "pass": true, "reason": "ok", "duration_ms": 20194, "input_tokens": 1817, "output_tokens": 125}
+{"task": "G4", "repeat": 1, "pair": "goback+gpt-6.2-astra-low", "models": ["gpt-6.2-astra"], "pass": true, "reason": "ok", "duration_ms": 13436, "input_tokens": 1346, "output_tokens": 139}
+{"task": "G5", "repeat": 1, "pair": "goback+gpt-6.2-astra-low", "models": ["gpt-6.2-astra"], "pass": true, "reason": "ok", "duration_ms": 17006, "input_tokens": 2169, "output_tokens": 125}
+{"task": "G6", "repeat": 1, "pair": "goback+gpt-6.2-astra-low", "models": ["gpt-6.2-astra"], "pass": true, "reason": "ok", "duration_ms": 18654, "input_tokens": 1768, "output_tokens": 127}
+{"task": "G8", "repeat": 1, "pair": "goback+gpt-6.2-astra-low", "models": ["gpt-6.2-astra"], "pass": true, "reason": "ok", "duration_ms": 14063, "input_tokens": 1364, "output_tokens": 89}
+{"task": "G9.1", "repeat": 1, "pair": "goback+gpt-6.2-astra-low", "models": ["gpt-6.2-astra"], "pass": true, "reason": "ok", "duration_ms": 14882, "input_tokens": 1545, "output_tokens": 110}
+{"task": "G7", "repeat": 1, "pair": "goback+gpt-6.2-astra-low", "models": ["gpt-6.2-astra"], "pass": true, "reason": "ok", "duration_ms": 16844, "input_tokens": 1982, "output_tokens": 111}
+{"task": "G9.2", "repeat": 1, "pair": "goback+gpt-6.2-astra-low", "models": ["gpt-6.2-astra"], "pass": true, "reason": "ok", "duration_ms": 15016, "input_tokens": 1549, "output_tokens": 110}
+{"task": "G9.3", "repeat": 1, "pair": "goback+gpt-6.2-astra-low", "models": ["gpt-6.2-astra"], "pass": true, "reason": "ok", "duration_ms": 15095, "input_tokens": 1515, "output_tokens": 112}
+{"task": "GC1", "repeat": 1, "pair": "goback+gpt-6.2-astra-low", "models": ["gpt-6.2-astra"], "pass": true, "reason": "ok", "duration_ms": 27713, "input_tokens": 4239, "output_tokens": 268}
+{"task": "B3.1", "repeat": 2, "pair": "goback+gpt-6.2-astra-low", "models": ["gpt-6.2-astra"], "pass": true, "reason": "ok", "duration_ms": 16140, "input_tokens": 1828, "output_tokens": 128}
+{"task": "B1.1", "repeat": 2, "pair": "goback+gpt-6.2-astra-low", "models": ["gpt-6.2-astra"], "pass": true, "reason": "ok", "duration_ms": 16818, "input_tokens": 2207, "output_tokens": 87}
+{"task": "B2.1", "repeat": 2, "pair": "goback+gpt-6.2-astra-low", "models": ["gpt-6.2-astra"], "pass": true, "reason": "ok", "duration_ms": 22253, "input_tokens": 3428, "output_tokens": 174}
+{"task": "B4.1", "repeat": 2, "pair": "goback+gpt-6.2-astra-low", "models": ["gpt-6.2-astra"], "pass": true, "reason": "ok", "duration_ms": 13982, "input_tokens": 1351, "output_tokens": 160}
+{"task": "B5.1", "repeat": 2, "pair": "goback+gpt-6.2-astra-low", "models": ["gpt-6.2-astra"], "pass": true, "reason": "ok", "duration_ms": 18602, "input_tokens": 2016, "output_tokens": 96}
+{"task": "B6.1", "repeat": 2, "pair": "goback+gpt-6.2-astra-low", "models": ["gpt-6.2-astra"], "pass": true, "reason": "ok", "duration_ms": 24511, "input_tokens": 2801, "output_tokens": 261}
+{"task": "B8.1", "repeat": 2, "pair": "goback+gpt-6.2-astra-low", "models": ["gpt-6.2-astra"], "pass": true, "reason": "ok", "duration_ms": 12953, "input_tokens": 1556, "output_tokens": 91}
+{"task": "B7.1", "repeat": 2, "pair": "goback+gpt-6.2-astra-low", "models": ["gpt-6.2-astra"], "pass": true, "reason": "ok", "duration_ms": 13995, "input_tokens": 1538, "output_tokens": 87}
+{"task": "B1.2", "repeat": 2, "pair": "goback+gpt-6.2-astra-low", "models": ["gpt-6.2-astra"], "pass": true, "reason": "ok", "duration_ms": 17547, "input_tokens": 20198, "output_tokens": 109}
+{"task": "B1.3", "repeat": 2, "pair": "goback+gpt-6.2-astra-low", "models": ["gpt-6.2-astra"], "pass": false, "reason": "Model stopped with error", "duration_ms": 15149, "input_tokens": 7214, "output_tokens": 70}
+{"task": "B2.3", "repeat": 2, "pair": "goback+gpt-6.2-astra-low", "models": ["gpt-6.2-astra"], "pass": false, "reason": "Model stopped with error", "duration_ms": 16157, "input_tokens": 1253, "output_tokens": 85}
+{"task": "B2.2", "repeat": 2, "pair": "goback+gpt-6.2-astra-low", "models": ["gpt-6.2-astra"], "pass": false, "reason": "Model stopped with error", "duration_ms": 21581, "input_tokens": 747, "output_tokens": 71}
+{"task": "B3.2", "repeat": 2, "pair": "goback+gpt-6.2-astra-low", "models": [], "pass": false, "reason": "Model stopped with error", "duration_ms": 3392, "input_tokens": 0, "output_tokens": 0}
+{"task": "B3.3", "repeat": 2, "pair": "goback+gpt-6.2-astra-low", "models": [], "pass": false, "reason": "Model stopped with error", "duration_ms": 3950, "input_tokens": 0, "output_tokens": 0}
+{"task": "B4.2", "repeat": 2, "pair": "goback+gpt-6.2-astra-low", "models": [], "pass": false, "reason": "Model stopped with error", "duration_ms": 4051, "input_tokens": 0, "output_tokens": 0}
+{"task": "B5.2", "repeat": 2, "pair": "goback+gpt-6.2-astra-low", "models": [], "pass": false, "reason": "Model stopped with error", "duration_ms": 3915, "input_tokens": 0, "output_tokens": 0}
+{"task": "B4.3", "repeat": 2, "pair": "goback+gpt-6.2-astra-low", "models": [], "pass": false, "reason": "Model stopped with error", "duration_ms": 4023, "input_tokens": 0, "output_tokens": 0}
+{"task": "B5.3", "repeat": 2, "pair": "goback+gpt-6.2-astra-low", "models": [], "pass": false, "reason": "Model stopped with error", "duration_ms": 4087, "input_tokens": 0, "output_tokens": 0}
+{"task": "B7.2", "repeat": 2, "pair": "goback+gpt-6.2-astra-low", "models": [], "pass": false, "reason": "Model stopped with error", "duration_ms": 3874, "input_tokens": 0, "output_tokens": 0}
+{"task": "B6.2", "repeat": 2, "pair": "goback+gpt-6.2-astra-low", "models": [], "pass": false, "reason": "Model stopped with error", "duration_ms": 3741, "input_tokens": 0, "output_tokens": 0}
+{"task": "B6.3", "repeat": 2, "pair": "goback+gpt-6.2-astra-low", "models": [], "pass": false, "reason": "Model stopped with error", "duration_ms": 4397, "input_tokens": 0, "output_tokens": 0}
+{"task": "B8.2", "repeat": 2, "pair": "goback+gpt-6.2-astra-low", "models": [], "pass": false, "reason": "Model stopped with error", "duration_ms": 3651, "input_tokens": 0, "output_tokens": 0}
+{"task": "B8.3", "repeat": 2, "pair": "goback+gpt-6.2-astra-low", "models": [], "pass": false, "reason": "Model stopped with error", "duration_ms": 3816, "input_tokens": 0, "output_tokens": 0}
+{"task": "B7.3", "repeat": 2, "pair": "goback+gpt-6.2-astra-low", "models": [], "pass": false, "reason": "Model stopped with error", "duration_ms": 4082, "input_tokens": 0, "output_tokens": 0}
+{"task": "C2", "repeat": 2, "pair": "goback+gpt-6.2-astra-low", "models": [], "pass": false, "reason": "Model stopped with error", "duration_ms": 2916, "input_tokens": 0, "output_tokens": 0}
+{"task": "C1", "repeat": 2, "pair": "goback+gpt-6.2-astra-low", "models": [], "pass": false, "reason": "Model stopped with error", "duration_ms": 3316, "input_tokens": 0, "output_tokens": 0}
+{"task": "C3", "repeat": 2, "pair": "goback+gpt-6.2-astra-low", "models": [], "pass": false, "reason": "Model stopped with error", "duration_ms": 3740, "input_tokens": 0, "output_tokens": 0}
+{"task": "G3", "repeat": 2, "pair": "goback+gpt-6.2-astra-low", "models": [], "pass": false, "reason": "Model stopped with error", "duration_ms": 4016, "input_tokens": 0, "output_tokens": 0}
+{"task": "G2", "repeat": 2, "pair": "goback+gpt-6.2-astra-low", "models": [], "pass": false, "reason": "Model stopped with error", "duration_ms": 5733, "input_tokens": 0, "output_tokens": 0}
+{"task": "G1", "repeat": 2, "pair": "goback+gpt-6.2-astra-low", "models": [], "pass": false, "reason": "Model stopped with error", "duration_ms": 6298, "input_tokens": 0, "output_tokens": 0}
+{"task": "G6", "repeat": 2, "pair": "goback+gpt-6.2-astra-low", "models": [], "pass": false, "reason": "Model stopped with error", "duration_ms": 3292, "input_tokens": 0, "output_tokens": 0}
+{"task": "G5", "repeat": 2, "pair": "goback+gpt-6.2-astra-low", "models": [], "pass": false, "reason": "Model stopped with error", "duration_ms": 3450, "input_tokens": 0, "output_tokens": 0}
+{"task": "G4", "repeat": 2, "pair": "goback+gpt-6.2-astra-low", "models": [], "pass": false, "reason": "Model stopped with error", "duration_ms": 3705, "input_tokens": 0, "output_tokens": 0}
+{"task": "G8", "repeat": 2, "pair": "goback+gpt-6.2-astra-low", "models": [], "pass": false, "reason": "Model stopped with error", "duration_ms": 3659, "input_tokens": 0, "output_tokens": 0}
+{"task": "G7", "repeat": 2, "pair": "goback+gpt-6.2-astra-low", "models": [], "pass": false, "reason": "Model stopped with error", "duration_ms": 3723, "input_tokens": 0, "output_tokens": 0}
+{"task": "G9.1", "repeat": 2, "pair": "goback+gpt-6.2-astra-low", "models": [], "pass": false, "reason": "Model stopped with error", "duration_ms": 4160, "input_tokens": 0, "output_tokens": 0}
+{"task": "G9.3", "repeat": 2, "pair": "goback+gpt-6.2-astra-low", "models": [], "pass": false, "reason": "Model stopped with error", "duration_ms": 2891, "input_tokens": 0, "output_tokens": 0}
+{"task": "GC1", "repeat": 2, "pair": "goback+gpt-6.2-astra-low", "models": [], "pass": false, "reason": "Model stopped with error", "duration_ms": 3180, "input_tokens": 0, "output_tokens": 0}
+{"task": "G9.2", "repeat": 2, "pair": "goback+gpt-6.2-astra-low", "models": [], "pass": false, "reason": "Model stopped with error", "duration_ms": 3303, "input_tokens": 0, "output_tokens": 0}
+{"task": "B3.1", "repeat": 3, "pair": "goback+gpt-6.2-astra-low", "models": [], "pass": false, "reason": "Model stopped with error", "duration_ms": 3215, "input_tokens": 0, "output_tokens": 0}
+{"task": "B1.1", "repeat": 3, "pair": "goback+gpt-6.2-astra-low", "models": [], "pass": false, "reason": "Model stopped with error", "duration_ms": 3337, "input_tokens": 0, "output_tokens": 0}
+{"task": "B2.1", "repeat": 3, "pair": "goback+gpt-6.2-astra-low", "models": [], "pass": false, "reason": "Model stopped with error", "duration_ms": 3485, "input_tokens": 0, "output_tokens": 0}
+{"task": "B4.1", "repeat": 3, "pair": "goback+gpt-6.2-astra-low", "models": [], "pass": false, "reason": "Model stopped with error", "duration_ms": 6394, "input_tokens": 0, "output_tokens": 0}
+{"task": "B5.1", "repeat": 3, "pair": "goback+gpt-6.2-astra-low", "models": [], "pass": false, "reason": "Model stopped with error", "duration_ms": 6536, "input_tokens": 0, "output_tokens": 0}
+{"task": "B6.1", "repeat": 3, "pair": "goback+gpt-6.2-astra-low", "models": [], "pass": false, "reason": "Model stopped with error", "duration_ms": 7018, "input_tokens": 0, "output_tokens": 0}
+{"task": "B7.1", "repeat": 3, "pair": "goback+gpt-6.2-astra-low", "models": [], "pass": false, "reason": "Model stopped with error", "duration_ms": 2378, "input_tokens": 0, "output_tokens": 0}
+{"task": "B8.1", "repeat": 3, "pair": "goback+gpt-6.2-astra-low", "models": [], "pass": false, "reason": "Model stopped with error", "duration_ms": 2357, "input_tokens": 0, "output_tokens": 0}
+{"task": "B1.2", "repeat": 3, "pair": "goback+gpt-6.2-astra-low", "models": [], "pass": false, "reason": "Model stopped with error", "duration_ms": 2792, "input_tokens": 0, "output_tokens": 0}
+{"task": "B1.3", "repeat": 3, "pair": "goback+gpt-6.2-astra-low", "models": [], "pass": false, "reason": "Model stopped with error", "duration_ms": 2427, "input_tokens": 0, "output_tokens": 0}
+{"task": "B2.2", "repeat": 3, "pair": "goback+gpt-6.2-astra-low", "models": [], "pass": false, "reason": "Model stopped with error", "duration_ms": 2417, "input_tokens": 0, "output_tokens": 0}
+{"task": "B2.3", "repeat": 3, "pair": "goback+gpt-6.2-astra-low", "models": [], "pass": false, "reason": "Model stopped with error", "duration_ms": 2505, "input_tokens": 0, "output_tokens": 0}
+{"task": "B3.3", "repeat": 3, "pair": "goback+gpt-6.2-astra-low", "models": [], "pass": false, "reason": "Model stopped with error", "duration_ms": 3189, "input_tokens": 0, "output_tokens": 0}
+{"task": "B3.2", "repeat": 3, "pair": "goback+gpt-6.2-astra-low", "models": [], "pass": false, "reason": "Model stopped with error", "duration_ms": 3271, "input_tokens": 0, "output_tokens": 0}
+{"task": "B4.2", "repeat": 3, "pair": "goback+gpt-6.2-astra-low", "models": [], "pass": false, "reason": "Model stopped with error", "duration_ms": 3407, "input_tokens": 0, "output_tokens": 0}
+{"task": "B5.2", "repeat": 3, "pair": "goback+gpt-6.2-astra-low", "models": [], "pass": false, "reason": "Model stopped with error", "duration_ms": 2565, "input_tokens": 0, "output_tokens": 0}
+{"task": "B4.3", "repeat": 3, "pair": "goback+gpt-6.2-astra-low", "models": [], "pass": false, "reason": "Model stopped with error", "duration_ms": 2552, "input_tokens": 0, "output_tokens": 0}
+{"task": "B5.3", "repeat": 3, "pair": "goback+gpt-6.2-astra-low", "models": [], "pass": false, "reason": "Model stopped with error", "duration_ms": 2767, "input_tokens": 0, "output_tokens": 0}
+{"task": "B7.2", "repeat": 3, "pair": "goback+gpt-6.2-astra-low", "models": [], "pass": false, "reason": "Model stopped with error", "duration_ms": 2385, "input_tokens": 0, "output_tokens": 0}
+{"task": "B6.2", "repeat": 3, "pair": "goback+gpt-6.2-astra-low", "models": [], "pass": false, "reason": "Model stopped with error", "duration_ms": 2374, "input_tokens": 0, "output_tokens": 0}
+{"task": "B6.3", "repeat": 3, "pair": "goback+gpt-6.2-astra-low", "models": [], "pass": false, "reason": "Model stopped with error", "duration_ms": 2464, "input_tokens": 0, "output_tokens": 0}

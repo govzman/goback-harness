@@ -29,6 +29,8 @@ TRANSPORT_ERRORS = (
     "Model credentials unavailable",
     "Model response was interrupted",
     "Model returned HTTP",
+    "Model stopped with error",
+    "Model stopped with subscription_sharing_usage",
 )
 
 

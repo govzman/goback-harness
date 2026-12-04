@@ -181,8 +181,11 @@ async def model_response(base_url, token, request):
                     return
                 elif kind in {"error", "response.failed", "response.incomplete"}:
                     result = event.get("response", {})
-                    error = result.get("error") or result.get("incomplete_details") or event
-                    code = error.get("code") or error.get("reason") or kind
+                    error = result.get("error") or result.get("incomplete_details") or event.get("error") or event
+                    error = error if isinstance(error, dict) else {}
+                    code = error.get("code") or error.get("reason")
+                    if not isinstance(code, str) or not re.fullmatch(r"[\w.-]+", code):
+                        code = kind
                     yield line("error", detail=f"Model stopped with {code}")
                     return
     yield line("error", detail="Model stream ended without a final response")

@@ -153,18 +153,41 @@ async def trial(case, args, repeat):
             "reason": reason, "duration_ms": round((time.monotonic() - started) * 1000), **tokens}
 
 
+def recorded_trials(path, selected, pair, repeats):
+    task_ids = {case.id for case in selected}
+    completed = set()
+    failed = False
+    with path.open(encoding="utf-8") as stream:
+        for line in stream:
+            if not line.strip():
+                continue
+            row = json.loads(line)
+            task, repeat = row["task"], row["repeat"]
+            key = task, repeat
+            if row["pair"] != pair or task not in task_ids or not 1 <= repeat <= repeats:
+                raise ValueError(f"{path}: existing trial {key} does not match the requested run")
+            if key in completed:
+                raise ValueError(f"{path}: repeated trial {key}")
+            completed.add(key)
+            failed |= not row["pass"]
+    return completed, failed
+
+
 async def run(args):
     available = CASES if args.smoke else ALL_CASES
     selected = [case for case in available if not args.case or case.id in args.case]
     if args.case and set(args.case) != {case.id for case in selected}:
         raise ValueError("Unknown task")
-    if args.out:
+    completed, failed = set(), False
+    if args.resume:
+        completed, failed = recorded_trials(args.out, selected, args.pair, args.repeats)
+    elif args.out:
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text("", encoding="utf-8")
-    failed = False
     for repeat in range(1, args.repeats + 1):
-        for start in range(0, len(selected), args.jobs):
-            batch = selected[start:start + args.jobs]
+        pending = [case for case in selected if (case.id, repeat) not in completed]
+        for start in range(0, len(pending), args.jobs):
+            batch = pending[start:start + args.jobs]
             infrastructure_unavailable = False
             for attempt in asyncio.as_completed([trial(case, args, repeat) for case in batch]):
                 row = await attempt
@@ -191,9 +214,12 @@ if __name__ == "__main__":
     parser.add_argument("--repeats", default=1, type=int)
     parser.add_argument("--jobs", default=1, type=int, help="sessions to run in parallel")
     parser.add_argument("--out", type=Path)
+    parser.add_argument("--resume", action="store_true", help="append only missing trials to an existing output file")
     parser.add_argument("--smoke", action="store_true")
     parser.add_argument("--pair", default="goback")
     args = parser.parse_args()
     if args.repeats < 1 or args.jobs < 1:
         parser.error("--repeats and --jobs must be positive")
+    if args.resume and (args.out is None or not args.out.is_file()):
+        parser.error("--resume requires an existing --out file")
     raise SystemExit(asyncio.run(run(args)))
