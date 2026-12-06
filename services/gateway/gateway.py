@@ -1,5 +1,6 @@
 """Authenticate the desktop client and coordinate session lifecycle."""
 
+import asyncio
 import hmac
 import os
 
@@ -128,7 +129,16 @@ async def events(session_id: str, after: int = 0, owner=Depends(authorize)):
 @app.delete("/v0/sessions/{session_id}")
 async def close(session_id: str, owner=Depends(authorize)):
     owned_session(session_id, owner)
-    await upstream("DELETE", f"{MANAGER}/v0/sessions/{session_id}")
-    await upstream("DELETE", f"{HARNESS}/v0/sessions/{session_id}")
+    sandbox, harness = await asyncio.gather(
+        upstream("DELETE", f"{MANAGER}/v0/sessions/{session_id}"),
+        upstream("DELETE", f"{HARNESS}/v0/sessions/{session_id}"),
+        return_exceptions=True,
+    )
+    if isinstance(sandbox, BaseException):
+        raise sandbox
     SESSIONS.pop(session_id, None)
+    if isinstance(harness, BaseException) and not (
+        isinstance(harness, HTTPException) and harness.status_code in {404, 502}
+    ):
+        raise harness
     return {"v": 0, "status": "ok"}

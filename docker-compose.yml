@@ -35,6 +35,7 @@ services:
       SANDBOX_PIDS: ${SANDBOX_PIDS:-64}
       SANDBOX_DISK: ${SANDBOX_DISK:-64m}
       SANDBOX_EXEC_TIMEOUT_S: ${SANDBOX_EXEC_TIMEOUT_S:-20}
+      SANDBOX_NETWORK_PROFILE: ${SANDBOX_NETWORK_PROFILE:-offline}
     devices: ["/dev/fuse:/dev/fuse"]
     cap_add: [SYS_ADMIN]
     security_opt: ["apparmor:unconfined"]
@@ -78,6 +79,7 @@ services:
     environment:
       CLIENT_TOKENS: ${CLIENT_TOKENS:-goback-local-demo}
       GOBACK_SSH_PORT: ${GOBACK_SSH_PORT:-2222}
+      HARNESS_URL: ${HARNESS_URL:-http://harness:8000}
     ports: ["${GOBACK_BIND:-127.0.0.1}:${GATEWAY_PORT:-8080}:8000"]
 
 volumes:

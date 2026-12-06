@@ -18,7 +18,7 @@ jobs:
         with:
           python-version: "3.12.12"
       - name: Install client dependencies
-        run: python -m pip install -r client/requirements.lock
+        run: python -m pip install -r client/requirements.lock -r tests/requirements.lock
       - name: Prepare the GoBack mount directory
         run: |
           sudo modprobe fuse
@@ -35,11 +35,20 @@ jobs:
       - name: Container and mount integration
         run: |
           export GOBACK_TEST_MANAGER_CONTAINER="$(docker compose ps -q sandbox-manager)"
-          test -n "$GOBACK_TEST_MANAGER_CONTAINER"
+          export GOBACK_TEST_HARNESS_CONTAINER="$(docker compose ps -q harness)"
+          test -n "$GOBACK_TEST_MANAGER_CONTAINER" && test -n "$GOBACK_TEST_HARNESS_CONTAINER"
           make test-infra
           test -z "$(docker ps -aq --filter label=io.goback-harness.sandbox)"
       - name: BAF smoke with fixed model responses
         run: make test-baf-checker baf-smoke
+      - name: Restricted network profile
+        env:
+          SANDBOX_NETWORK_PROFILE: reference
+          GOBACK_TEST_REFERENCE_NETWORK: "1"
+        run: |
+          docker compose up -d --wait --no-deps sandbox-manager
+          python tests/infra/test_runtime.py Runtime.test_reference_network_allows_only_the_session_service
+          test -z "$(docker network ls -q --filter label=io.goback-harness.sandbox)"
       - name: Diagnose
         if: failure()
         run: docker compose logs --tail 60

@@ -36,6 +36,15 @@
                      "expected": {"$ref": "#/$defs/scalar"}, "current": {"$ref": "#/$defs/scalar"},
                      "restore": {"$ref": "#/$defs/scalar"}}
     },
+    "action_reply": {
+      "allOf": [{"$ref": "#/$defs/reply"}, {"required": ["status"]}]
+    },
+    "message_reply": {
+      "allOf": [{"$ref": "#/$defs/reply"}, {"required": ["run_id"]}]
+    },
+    "undo_reply": {
+      "allOf": [{"$ref": "#/$defs/reply"}, {"required": ["status", "edit_id"]}]
+    },
     "event": {
       "type": "object", "required": ["v", "type", "seq"],
       "properties": {
@@ -47,12 +56,25 @@
         "address": {"type": "array", "items": {"type": "string"}, "minItems": 1},
         "status": {"type": "string"}, "run_id": {"type": "string"}, "detail": {"type": ["string", "null"]},
         "reason": {"type": "string"}, "expected": {"$ref": "#/$defs/scalar"},
-        "current": {"$ref": "#/$defs/scalar"}, "restore": {"$ref": "#/$defs/scalar"}
+        "current": {"$ref": "#/$defs/scalar"}, "restore": {"$ref": "#/$defs/scalar"},
+        "from_value": {"$ref": "#/$defs/scalar"}, "to_value": {"$ref": "#/$defs/scalar"},
+        "old": {"$ref": "#/$defs/scalar"}, "new": {"$ref": "#/$defs/scalar"},
+        "mode": {"enum": ["ro", "rw"]}, "tool": {"type": "string"},
+        "duration_ms": {"type": "integer", "minimum": 0}, "model": {"type": "string"}, "usage": {"type": "object"}
       },
       "allOf": [
         {"if": {"properties": {"type": {"enum": ["user_message", "agent_delta"]}}}, "then": {"required": ["text"]}},
-        {"if": {"properties": {"type": {"enum": ["edit_applied", "undo_applied", "undo_conflict"]}}},
-         "then": {"required": ["edit_id", "path", "address"]}}
+        {"if": {"properties": {"type": {"enum": ["edit_applied", "undo_applied", "undo_conflict", "undo_failed"]}}},
+         "then": {"required": ["edit_id", "path", "address"]}},
+        {"if": {"properties": {"type": {"enum": ["run_started", "run_finished"]}}}, "then": {"required": ["run_id"]}},
+        {"if": {"properties": {"type": {"enum": ["run_finished", "tool_result", "undo_conflict", "undo_failed"]}}},
+         "then": {"required": ["status"]}},
+        {"if": {"properties": {"type": {"const": "workdir_mounted"}}}, "then": {"required": ["mode"]}},
+        {"if": {"properties": {"type": {"enum": ["tool_started", "tool_result"]}}}, "then": {"required": ["tool"]}},
+        {"if": {"properties": {"type": {"const": "tool_result"}}}, "then": {"required": ["duration_ms"]}},
+        {"if": {"properties": {"type": {"const": "model_usage"}}}, "then": {"required": ["model", "usage"]}},
+        {"if": {"properties": {"type": {"const": "undo_applied"}}}, "then": {"required": ["from_value", "to_value"]}},
+        {"if": {"properties": {"type": {"const": "edit_applied"}}}, "then": {"required": ["old", "new"]}}
       ]
     }
   }

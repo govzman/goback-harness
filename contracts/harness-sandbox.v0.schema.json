@@ -4,6 +4,18 @@
   "title": "GoBack sandbox protocol v0",
   "description": "POST .../exec returns NDJSON, with one accepted event and exactly one final result per request.",
   "$defs": {
+    "cancel": {
+      "type": "object", "required": ["run_id"],
+      "properties": {"run_id": {"type": "string"}}
+    },
+    "status_reply": {
+      "type": "object", "required": ["v", "status"],
+      "properties": {"v": {"const": 0}, "status": {"const": "ok"}}
+    },
+    "collected": {
+      "type": "object", "required": ["v", "operations"],
+      "properties": {"v": {"const": 0}, "operations": {"type": "integer", "minimum": 0}}
+    },
     "request": {
       "type": "object", "required": ["id", "run_id", "operation"],
       "properties": {"id": {"type": "string"}, "run_id": {"type": "string"}, "operation": {"$ref": "#/$defs/operation"}}
@@ -32,7 +44,11 @@
                        "cancelled", "read_only", "workdir_disconnected", "invalid_operation", "sandbox_error", "limit_reached"]},
                      "stdout": {"type": "string"}, "stderr": {"type": "string"}, "detail": {"type": "string"},
                      "exit_code": {"type": ["integer", "null"]}, "reason": {"type": "string"},
-                     "current": {"type": ["string", "number", "boolean", "null"]}},
+                     "current": {"type": ["string", "number", "boolean", "null"]},
+                     "content": {"type": "string"}, "version": {"type": "string"},
+                     "before": {"type": ["string", "null"]}, "after": {"type": "string"},
+                     "old": {"type": ["string", "number", "boolean", "null"]},
+                     "new": {"type": ["string", "number", "boolean", "null"]}},
       "if": {"properties": {"type": {"const": "result"}}},
       "then": {"required": ["status"]}
     }

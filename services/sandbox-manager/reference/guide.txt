@@ -1,0 +1,4 @@
+GoBack reference service
+
+The reference profile grants access to this static guide over a private session network.
+Use /work for client files.

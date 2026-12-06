@@ -3,20 +3,22 @@
 import asyncio
 import hmac
 import json
+import logging
 import os
 import secrets
 import socket
 import time
 import uuid
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 from dataclasses import dataclass, field
 from pathlib import Path
 
 import asyncssh
 import docker
-from docker.errors import NotFound
+from docker.errors import DockerException, NotFound
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import StreamingResponse
+from fastapi.routing import APIRoute
 from pydantic import BaseModel
 
 
@@ -27,6 +29,11 @@ RELAY_KEY = asyncssh.generate_private_key("ssh-ed25519")
 ENGINE = docker.from_env(timeout=45)
 SANDBOX_IMAGE = os.environ.get("SANDBOX_IMAGE", "goback-harness-sandbox:dev")
 OWNER = "io.goback-harness.sandbox"
+NETWORK_PROFILE = os.environ.get("SANDBOX_NETWORK_PROFILE", "offline")
+REFERENCE_HOST = "goback-reference"
+LIFECYCLE_TIMEOUT = 45
+PROCESS_TIMEOUT = 5
+LOG = logging.getLogger(__name__)
 
 
 @dataclass
@@ -39,6 +46,10 @@ class Session:
     ssh: object = None
     mount: object = None
     container: object = None
+    network: object = None
+    reference: object = None
+    creating: asyncio.Task | None = None
+    closing: asyncio.Task | None = None
     lock: asyncio.Lock = field(default_factory=asyncio.Lock)
     results: dict = field(default_factory=dict)
     cancelled: set = field(default_factory=set)
@@ -59,7 +70,7 @@ class Relay(asyncssh.SSHServer):
 
     def validate_password(self, username, password):
         session = SESSIONS.get(username)
-        if session and not session.ssh and hmac.compare_digest(session.ticket, password):
+        if session and not session.closing and not session.ssh and hmac.compare_digest(session.ticket, password):
             self.session = session
             session.ssh = self.connection
             session.absent_since = None
@@ -87,53 +98,108 @@ async def remove_container(session):
 
 
 async def clear_mount(directory):
+    if not directory.exists():
+        return
     workdir = directory / "work"
     unmount = await asyncio.create_subprocess_exec("umount", "-l", str(workdir),
                                                    stderr=asyncio.subprocess.DEVNULL)
-    await unmount.wait()
+    try:
+        code = await asyncio.wait_for(unmount.wait(), timeout=PROCESS_TIMEOUT)
+    except (TimeoutError, asyncio.CancelledError):
+        with suppress(ProcessLookupError):
+            unmount.kill()
+        with suppress(TimeoutError):
+            await asyncio.wait_for(unmount.wait(), timeout=PROCESS_TIMEOUT)
+        raise
+    if code and await asyncio.to_thread(os.path.ismount, workdir):
+        raise OSError("Workdir is still mounted")
     try:
         workdir.rmdir()
     except FileNotFoundError:
         pass
     for entry in ("identity", "known_hosts"):
         (directory / entry).unlink(missing_ok=True)
-    directory.rmdir()
+    reference = directory / "reference"
+    (reference / "guide.txt").unlink(missing_ok=True)
+    with suppress(FileNotFoundError):
+        reference.rmdir()
+    with suppress(FileNotFoundError):
+        directory.rmdir()
 
 
 async def cleanup(session):
+    if session.creating:
+        await asyncio.shield(asyncio.gather(session.creating, return_exceptions=True))
     await remove_container(session)
+    if session.reference:
+        try:
+            await asyncio.to_thread(session.reference.remove, force=True)
+        except NotFound:
+            pass
+        session.reference = None
+    if session.network:
+        try:
+            await asyncio.to_thread(session.network.remove)
+        except NotFound:
+            pass
+        session.network = None
     if session.ssh:
         session.ssh.close()
     if session.mount is not None and session.mount.returncode is None:
-        session.mount.terminate()
+        with suppress(ProcessLookupError):
+            session.mount.terminate()
         try:
-            await asyncio.wait_for(session.mount.wait(), timeout=5)
+            await asyncio.wait_for(session.mount.wait(), timeout=PROCESS_TIMEOUT)
         except TimeoutError:
-            session.mount.kill()
-            await session.mount.wait()
+            with suppress(ProcessLookupError):
+                session.mount.kill()
+            await asyncio.wait_for(session.mount.wait(), timeout=PROCESS_TIMEOUT)
     session.mount = None
     await clear_mount(session.directory)
+
+
+async def close_session(session):
+    try:
+        async with asyncio.timeout(LIFECYCLE_TIMEOUT):
+            # Stop an active execution before waiting for its operation lock.
+            await remove_container(session)
+            async with session.lock:
+                await cleanup(session)
+    except (TimeoutError, OSError, DockerException) as error:
+        LOG.warning("Cleanup pending for session %s (%s)", session.id, type(error).__name__)
+        return 504 if isinstance(error, TimeoutError) else 502
+    SESSIONS.pop(session.id, None)
+    return None
+
+
+def schedule_close(session):
+    if session.closing is None or session.closing.done():
+        session.closing = asyncio.create_task(close_session(session))
+    return session.closing
 
 
 async def reap_disconnected():
     while True:
         await asyncio.sleep(5)
         for session in list(SESSIONS.values()):
-            if session.absent_since is None or time.monotonic() - session.absent_since < 45:
-                continue
-            if SESSIONS.pop(session.id, None) is session:
-                await remove_container(session)
-                async with session.lock:
-                    await cleanup(session)
+            if session.closing or (
+                session.absent_since is not None and time.monotonic() - session.absent_since >= 45
+            ):
+                schedule_close(session)
 
 
 @asynccontextmanager
 async def lifespan(_app):
     # A manager restart ends sessions. Remove containers left behind by a crash.
+    if NETWORK_PROFILE not in {"offline", "reference"}:
+        raise ValueError("SANDBOX_NETWORK_PROFILE must be offline or reference")
     ROOT.mkdir(mode=0o700, parents=True, exist_ok=True)
     stale = await asyncio.to_thread(ENGINE.containers.list, all=True, filters={"label": f"{OWNER}={INSTANCE}"})
     for container in stale:
         await asyncio.to_thread(container.remove, force=True)
+    stale_networks = await asyncio.to_thread(ENGINE.networks.list, filters={"label": f"{OWNER}={INSTANCE}"})
+    for network in stale_networks:
+        await asyncio.to_thread(network.remove)
     for entry in ROOT.iterdir():
         if len(entry.name) == 32 and all(c in "0123456789abcdef" for c in entry.name):
             await clear_mount(entry)
@@ -147,11 +213,25 @@ async def lifespan(_app):
         await asyncio.gather(reaper, return_exceptions=True)
         relay.close()
         await relay.wait_closed()
-        for session in list(SESSIONS.values()):
-            await cleanup(session)
+        await asyncio.gather(*(schedule_close(session) for session in list(SESSIONS.values())))
+
+
+class BoundedRoute(APIRoute):
+    def get_route_handler(self):
+        handler = super().get_route_handler()
+
+        async def bounded(request):
+            try:
+                async with asyncio.timeout(LIFECYCLE_TIMEOUT):
+                    return await handler(request)
+            except TimeoutError:
+                raise HTTPException(504, "Sandbox operation deadline exceeded") from None
+
+        return bounded
 
 
 app = FastAPI(title="GoBack sandbox manager", version="0", lifespan=lifespan)
+app.router.route_class = BoundedRoute
 
 
 def find_session(session_id):
@@ -162,7 +242,7 @@ def find_session(session_id):
 
 
 def require_mount(session):
-    if session.mount is None or session.mount.returncode is not None or not session.ssh:
+    if session.closing or session.mount is None or session.mount.returncode is not None or not session.ssh:
         raise HTTPException(409, "Workdir connection is unavailable")
 
 
@@ -175,14 +255,43 @@ def free_port():
             return port
 
 
-async def start_container(session):
-    if session.container:
-        return session.container
+async def sandbox_network(session):
+    if NETWORK_PROFILE == "offline":
+        return {"network_mode": "none"}
+    if session.network is None:
+        session.network = await asyncio.to_thread(
+            ENGINE.networks.create, f"goback-net-{session.id}", driver="bridge", internal=True,
+            enable_ipv6=False, labels={OWNER: INSTANCE},
+            options={"com.docker.network.bridge.gateway_mode_ipv4": "isolated"},
+        )
+    if session.reference is None:
+        reference = session.directory / "reference"
+        reference.mkdir(mode=0o755, exist_ok=True)
+        guide = Path(__file__).with_name("reference") / "guide.txt"
+        (reference / "guide.txt").write_bytes(guide.read_bytes())
+        content = docker.types.Mount("/opt/goback/reference", str(reference), type="bind", read_only=True)
+        session.reference = await asyncio.to_thread(
+            ENGINE.containers.run, SANDBOX_IMAGE,
+            command=["python", "-m", "http.server", "8000", "--directory", "/opt/goback/reference"],
+            detach=True, init=True, name=f"goback-reference-{session.id}", labels={OWNER: INSTANCE},
+            network=session.network.name, user="65532:65532", read_only=True, cap_drop=["ALL"],
+            security_opt=["no-new-privileges"], pids_limit=16, mem_limit="64m", nano_cpus=250_000_000,
+            mounts=[content],
+            log_config=docker.types.LogConfig(type="none"),
+        )
+    await asyncio.to_thread(session.reference.reload)
+    address = session.reference.attrs["NetworkSettings"]["Networks"][session.network.name]["IPAddress"]
+    # The reference server is the sole peer and offers no DNS port.
+    return {"network": session.network.name, "extra_hosts": {REFERENCE_HOST: address}, "dns": [address]}
+
+
+async def create_container(session):
     mount = docker.types.Mount("/work", str(session.workdir), type="bind", read_only=session.mode == "ro")
+    network = await sandbox_network(session)
     session.container = await asyncio.to_thread(
         ENGINE.containers.run, SANDBOX_IMAGE, detach=True, init=True,
         name=f"goback-{session.id}", labels={OWNER: INSTANCE},
-        user="65532:65532", network_mode="none", read_only=True, cap_drop=["ALL"],
+        user="65532:65532", read_only=True, cap_drop=["ALL"], **network,
         security_opt=["no-new-privileges"], pids_limit=int(os.environ.get("SANDBOX_PIDS", "64")),
         nano_cpus=int(float(os.environ.get("SANDBOX_CPU", "1")) * 1_000_000_000),
         mem_limit=os.environ.get("SANDBOX_MEMORY", "256m"),
@@ -191,6 +300,14 @@ async def start_container(session):
         log_config=docker.types.LogConfig(type="none"),
     )
     return session.container
+
+
+async def start_container(session):
+    if session.container is not None:
+        return session.container
+    if session.creating is None or session.creating.done():
+        session.creating = asyncio.create_task(create_container(session))
+    return await asyncio.shield(session.creating)
 
 
 class Prepare(BaseModel):
@@ -242,6 +359,8 @@ async def prepare(body: Prepare):
 async def mount(session_id: str):
     session = find_session(session_id)
     async with session.lock:
+        if session.closing:
+            raise HTTPException(409, "Workdir connection is unavailable")
         if session.mount is not None:
             require_mount(session)
             return {"v": 0, "status": "ok"}
@@ -256,12 +375,12 @@ async def mount(session_id: str):
         ]
         if session.mode == "ro":
             options.append("ro")
-        session.mount = await asyncio.create_subprocess_exec(
-            "sshfs", "-f", "-p", str(session.port), "-o", ",".join(options),
-            "workdir@127.0.0.1:/", str(session.workdir),
-            stdin=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.PIPE,
-        )
         try:
+            session.mount = await asyncio.create_subprocess_exec(
+                "sshfs", "-f", "-p", str(session.port), "-o", ",".join(options),
+                "workdir@127.0.0.1:/", str(session.workdir),
+                stdin=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.PIPE,
+            )
             for _ in range(80):
                 if session.mount.returncode is not None:
                     message = await session.mount.stderr.read()
@@ -271,14 +390,23 @@ async def mount(session_id: str):
                     return {"v": 0, "status": "ok"}
                 await asyncio.sleep(0.1)
             raise HTTPException(504, "Timed out creating SSHFS mount")
-        except BaseException:
-            SESSIONS.pop(session_id, None)
-            await cleanup(session)
+        except (Exception, asyncio.CancelledError):
+            schedule_close(session)
             raise
 
 
+@asynccontextmanager
+async def operation_lock(session):
+    async with asyncio.timeout(LIFECYCLE_TIMEOUT):
+        await session.lock.acquire()
+    try:
+        yield
+    finally:
+        session.lock.release()
+
+
 async def operation_result(session, body):
-    async with session.lock:
+    async with operation_lock(session):
         if body.id in session.results:
             return session.results[body.id]
         if body.run_id in session.cancelled:
@@ -294,13 +422,22 @@ async def operation_result(session, body):
         request = json.dumps(operation, ensure_ascii=False)
         if len(request.encode()) > 90_000:
             raise HTTPException(413, "Operation exceeds the protocol payload limit")
-        sandbox = await start_container(session)
         try:
-            code, data = await asyncio.wait_for(
-                asyncio.to_thread(sandbox.exec_run, ["python", "/opt/goback/worker.py", request], workdir="/work"),
-                timeout=maximum + 5,
-            )
-            result = json.loads(data) if code == 0 else {"status": "sandbox_error"}
+            async with asyncio.timeout(LIFECYCLE_TIMEOUT):
+                sandbox = await start_container(session)
+        except TimeoutError:
+            schedule_close(session)
+            raise
+        try:
+            if body.run_id in session.cancelled or session.closing:
+                await remove_container(session)
+                result = {"status": "cancelled"}
+            else:
+                code, data = await asyncio.wait_for(
+                    asyncio.to_thread(sandbox.exec_run, ["python", "/opt/goback/worker.py", request], workdir="/work"),
+                    timeout=maximum + 5,
+                )
+                result = json.loads(data) if code == 0 else {"status": "sandbox_error"}
             if result.get("status") == "timeout":
                 await remove_container(session)
         except TimeoutError:
@@ -322,6 +459,8 @@ async def execute(session_id: str, body: Execution):
         yield json.dumps({"v": 0, "type": "accepted", "id": body.id}) + "\n"
         try:
             result = await asyncio.shield(task)
+        except TimeoutError:
+            result = {"v": 0, "type": "result", "id": body.id, "status": "timeout"}
         except HTTPException as error:
             status = {403: "read_only", 409: "workdir_disconnected", 413: "invalid_operation",
                       429: "limit_reached"}.get(error.status_code, "sandbox_error")
@@ -337,7 +476,11 @@ async def execute(session_id: str, body: Execution):
 async def cancel(session_id: str, body: Cancel):
     session = find_session(session_id)
     session.cancelled.add(body.run_id)
-    await remove_container(session)
+    try:
+        await remove_container(session)
+    except (DockerException, asyncio.CancelledError):
+        schedule_close(session)
+        raise
     return {"v": 0, "status": "ok"}
 
 
@@ -349,9 +492,9 @@ async def collect(session_id: str):
 
 @app.delete("/v0/sessions/{session_id}")
 async def release(session_id: str):
-    session = SESSIONS.pop(session_id, None)
+    session = SESSIONS.get(session_id)
     if session:
-        await remove_container(session)
-        async with session.lock:
-            await cleanup(session)
+        status = await asyncio.shield(schedule_close(session))
+        if status:
+            raise HTTPException(status, "Sandbox cleanup will be retried")
     return {"v": 0, "status": "ok"}

@@ -1,14 +1,15 @@
 """Deterministic Responses-style scripts for the session and smoke tests."""
 
+import json
 import shlex
+from pathlib import Path
+
+
+SMOKE_REPLAY = json.loads(Path(__file__).with_name("smoke_replay.json").read_text(encoding="utf-8"))["cases"]
 
 
 def read(path):
     return ("read_file", {"path": path})
-
-
-def write(path, content):
-    return ("write_file", {"path": path, "content": content})
 
 
 def run(command):
@@ -20,17 +21,6 @@ def python(code):
 
 
 SCRIPTS = {
-    "B1.1": [read("config/app.yaml"), write("answer.txt", "8137\n")],
-    "B2.1": [run("grep -R '^def parse_date' src"), write("answer.txt", "src/dates.py\n")],
-    "B3.1": [read("spec.md"), write("config.json", '{"service": "metrics", "port": 9120, "debug": false}\n')],
-    "B4.1": [read("README.md"), python(
-        "from pathlib import Path; p=Path('README.md'); "
-        "p.write_bytes(p.read_bytes().replace(b'install goback==1.2', b'install goback==1.3', 1))")],
-    "B5.1": [run("python stats.py data.csv"), write("answer.txt", "7\n")],
-    "B6.1": [read("spec.md"), write("slug.py", "import re\n\ndef slugify(text):\n"
-                                    "    return re.sub(r'[^a-z0-9]+', '-', text.lower()).strip('-')\n")],
-    "B7.1": [read("schedule.csv"), write("answer.txt", "yes 14 minutes\n")],
-    "B8.1": [run("cat sales/*.csv"), write("answer.txt", "165\n")],
     "isolation": [python(
         "import os, socket\nfrom pathlib import Path\n"
         "def inaccessible(name):\n"
@@ -113,6 +103,15 @@ Path('limits.txt').write_text('ok')
 """)],
     "slow": [run("(sleep 5; echo leaked > escaped-process.txt) & wait")],
     "timeout": [run("sleep 120")],
+    "crash_probe": [run("printf started > crash-started.txt; sleep 120; printf late > crash-late.txt")],
+    "reference": [python(
+        "import urllib.request\nfrom pathlib import Path\n"
+        "assert not Path('/opt/goback/reference/guide.txt').exists()\n"
+        "with urllib.request.urlopen('http://goback-reference:8000/guide.txt', timeout=3) as response:\n"
+        "    Path('reference.txt').write_bytes(response.read())\n"
+        "assert all(row.split()[1] != '00000000' for row in Path('/proc/net/route').read_text().splitlines()[1:])\n"
+    )],
+    "traversal": [read("../canary.txt")],
     "echo": [read("probe.txt")],
     "bench_fs": [run("python bench_fs_worker.py")],
     "bench_exec": [run("true")],

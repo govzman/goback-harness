@@ -123,17 +123,22 @@ async def sandbox_operation(session, operation, op_id):
     try:
         body = {"id": op_id, "run_id": session.active_id or op_id, "operation": operation}
         result = None
+        expected = "accepted"
         async with httpx.AsyncClient(timeout=65) as client:
             async with client.stream("POST", f"{MANAGER}/v0/sessions/{session.id}/exec", json=body) as stream:
                 stream.raise_for_status()
                 async for line in stream.aiter_lines():
                     event = json.loads(line)
-                    if event.get("id") != op_id or event.get("v") != 0:
+                    if (not isinstance(event, dict) or event.get("id") != op_id
+                            or event.get("v") != 0 or event.get("type") != expected):
                         raise ValueError("Invalid operation event")
-                    if event["type"] == "result":
-                        if result is not None:
-                            raise ValueError("Operation returned more than one result")
+                    if expected == "accepted":
+                        expected = "result"
+                    else:
+                        if not isinstance(event.get("status"), str):
+                            raise ValueError("Operation result lacks a status")
                         result = event
+                        expected = None
         if result is None:
             raise ValueError("No terminal operation result")
     except httpx.HTTPStatusError as error:

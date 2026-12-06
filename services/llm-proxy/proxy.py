@@ -15,7 +15,7 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
 from chatgpt_login import PLAN_SCOPE, PROFILE, RESOURCE, TOKEN_ENDPOINT, request_json, write_private
-from fixtures import SCRIPTS
+from fixtures import SCRIPTS, SMOKE_REPLAY
 
 
 app = FastAPI(title="GoBack model proxy", version="0")
@@ -55,10 +55,17 @@ def fixture_items(turn):
     user_index = max(i for i, item in enumerate(turn.input) if item.get("role") == "user")
     prompt = turn.input[user_index]["content"]
     marker = re.match(r"^\[fixture:([\w.]+)\]", prompt)
-    if marker and marker[1] in SCRIPTS:
+    case = marker[1] if marker else None
+    if case in SMOKE_REPLAY or case in SCRIPTS:
         outputs = [item for item in turn.input[user_index + 1:] if item["type"] == "function_call_output"]
+        if case in SMOKE_REPLAY:
+            statuses = [json.loads(item["output"])["status"] for item in outputs]
+            for stage in SMOKE_REPLAY[case]:
+                if stage["statuses"] == statuses:
+                    return stage["output"]
+            raise ValueError(f"Recorded smoke replay diverged for {case}")
         status = json.loads(outputs[-1]["output"])["status"] if outputs else "ok"
-        script = SCRIPTS[marker[1]]
+        script = SCRIPTS[case]
         if len(outputs) < len(script) and status == "ok":
             name, arguments = script[len(outputs)]
             return [fixture_call(f"script-{len(outputs)}", name, arguments)]
@@ -106,7 +113,11 @@ def subscription_token():
 
 async def provider_events(turn):
     if MODE == "fixture":
-        items = fixture_items(turn)
+        try:
+            items = fixture_items(turn)
+        except ValueError as error:
+            yield line("error", detail=str(error))
+            return
         for item in items:
             if item["type"] == "message":
                 yield line("delta", text=item["content"][0]["text"])
