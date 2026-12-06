@@ -270,16 +270,30 @@ async def sandbox_network(session):
         guide = Path(__file__).with_name("reference") / "guide.txt"
         (reference / "guide.txt").write_bytes(guide.read_bytes())
         content = docker.types.Mount("/opt/goback/reference", str(reference), type="bind", read_only=True)
+        probe = "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/guide.txt', timeout=1).close()"
         session.reference = await asyncio.to_thread(
             ENGINE.containers.run, SANDBOX_IMAGE,
-            command=["python", "-m", "http.server", "8000", "--directory", "/opt/goback/reference"],
+            command=["python", "-m", "http.server", "8000", "--bind", "0.0.0.0",
+                     "--directory", "/opt/goback/reference"],
             detach=True, init=True, name=f"goback-reference-{session.id}", labels={OWNER: INSTANCE},
             network=session.network.name, user="65532:65532", read_only=True, cap_drop=["ALL"],
             security_opt=["no-new-privileges"], pids_limit=16, mem_limit="64m", nano_cpus=250_000_000,
             mounts=[content],
+            healthcheck={"test": ["CMD", "python", "-c", probe], "interval": 500_000_000,
+                         "timeout": 2_000_000_000, "retries": 5},
             log_config=docker.types.LogConfig(type="none"),
         )
-    await asyncio.to_thread(session.reference.reload)
+    async with asyncio.timeout(PROCESS_TIMEOUT * 2):
+        while True:
+            await asyncio.to_thread(session.reference.reload)
+            state = session.reference.attrs["State"]
+            health = state["Health"]
+            if health["Status"] == "healthy":
+                break
+            if not state["Running"] or health["Status"] == "unhealthy":
+                LOG.error("Reference service failed readiness for session %s: %s", session.id, health.get("Log"))
+                raise HTTPException(502, "Reference service is unavailable")
+            await asyncio.sleep(0.25)
     address = session.reference.attrs["NetworkSettings"]["Networks"][session.network.name]["IPAddress"]
     # The reference server is the sole peer and offers no DNS port.
     return {"network": session.network.name, "extra_hosts": {REFERENCE_HOST: address}, "dns": [address]}

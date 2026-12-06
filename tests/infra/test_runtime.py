@@ -263,7 +263,9 @@ class Runtime(unittest.IsolatedAsyncioTestCase):
         )
         run = await self.session.send("[fixture:reference]")
         events = await self.events_until("run_finished", run_id=run["run_id"])
-        self.assertEqual([e["status"] for e in events if e["type"] == "tool_result"], ["ok"])
+        error = self.folder / "reference-error.txt"
+        self.assertEqual([e["status"] for e in events if e["type"] == "tool_result"], ["ok"],
+                         error.read_text() if error.exists() else None)
         self.assertIn("GoBack reference service", (self.folder / "reference.txt").read_text())
 
         networks = [f"goback-net-{session_id}" for session_id in (first_id, second_id)]
@@ -277,6 +279,8 @@ class Runtime(unittest.IsolatedAsyncioTestCase):
         other_reference = next(peer for peer in second["Containers"].values()
                                if peer["Name"].startswith("goback-reference-"))
         other_address = other_reference["IPv4Address"].split("/")[0]
+        route_table = await asyncio.to_thread(docker_output, "exec", f"goback-{first_id}", "cat", "/proc/net/route")
+        self.assertNotIn(b"00000000", [row.split()[1] for row in route_table.splitlines()[1:]])
         probe = "import socket, sys; s = socket.socket(); s.settimeout(1); assert s.connect_ex((sys.argv[1], 8000)) != 0"
         for blocked in (other_address, "192.0.2.1"):
             await asyncio.to_thread(docker_output, "exec", f"goback-{first_id}", "python", "-c", probe, blocked)

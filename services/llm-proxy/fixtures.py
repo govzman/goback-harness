@@ -104,13 +104,18 @@ Path('limits.txt').write_text('ok')
     "slow": [run("(sleep 5; echo leaked > escaped-process.txt) & wait")],
     "timeout": [run("sleep 120")],
     "crash_probe": [run("printf started > crash-started.txt; sleep 120; printf late > crash-late.txt")],
-    "reference": [python(
-        "import urllib.request\nfrom pathlib import Path\n"
-        "assert not Path('/opt/goback/reference/guide.txt').exists()\n"
-        "with urllib.request.urlopen('http://goback-reference:8000/guide.txt', timeout=3) as response:\n"
-        "    Path('reference.txt').write_bytes(response.read())\n"
-        "assert all(row.split()[1] != '00000000' for row in Path('/proc/net/route').read_text().splitlines()[1:])\n"
-    )],
+    "reference": [python("""
+import traceback
+import urllib.request
+from pathlib import Path
+try:
+    assert not Path('/opt/goback/reference/guide.txt').exists(), 'Guide unexpectedly available locally'
+    with urllib.request.urlopen('http://goback-reference:8000/guide.txt', timeout=3) as response:
+        Path('reference.txt').write_bytes(response.read())
+except Exception:
+    Path('reference-error.txt').write_text(traceback.format_exc())
+    raise
+""")],
     "traversal": [read("../canary.txt")],
     "echo": [read("probe.txt")],
     "bench_fs": [run("python bench_fs_worker.py")],
